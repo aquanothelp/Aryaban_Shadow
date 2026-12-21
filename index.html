@@ -324,11 +324,21 @@ function buildStp(){
   const basinZ=start+depth/2, basinDepth=depth-30;
   const make=(x,z,w,d,top,color)=>({outline:rect(x,z,w,d).map(southToSite),base:0,top,color,stp:true,box:[x-w/2,x+w/2,z-d/2,z+d/2]});
   const utility=make(southCenter,utilityZ,Math.min(24,width*.4),utilityDepth,setting("stpUtility"),"#818c90");
-  const basins=[-1,1].map(side=>make(southCenter+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"));
+  const basins=[-1,1].map(side=>({
+    ...make(southCenter+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"),
+    basin:true
+  }));
   const parcel=rect(southCenter,start+depth/2,width,depth).map(southToSite);
   const setbackLine=[[southCenter,aryabanSouth],[southCenter,start]].map(southToSite);
   const marginLine=[[southCenter,roadEdge],[southCenter,start]].map(southToSite);
   return {start,requested,roadMargin:start-roadEdge,utility,basins,parts:[...basins,utility],parcel,setbackLine,marginLine,end:Math.max(...parcel.map(([,z])=>z))};
+}
+const basinWaterColor="#5daab4";
+function basinWaterOutline(basin){
+  // The basin box is in the south-wall coordinate frame. Transform the inset
+  // along with its masonry footprint before drawing or rotating the whole site.
+  const [left,right,front,back]=basin.box;
+  return rect((left+right)/2,(front+back)/2,right-left-1.6,back-front-1.6).map(southToSite);
 }
 function outlineSamples(outline,closed=true){
   return outline.flatMap(([x,z],i)=>{
@@ -753,7 +763,8 @@ function create3D(T,OrbitControls,canvas,context){
     }
     if(byId("clubScenario").checked)label("Clubhouse",22,7,40);
     for(const m of masses()){
-      const mesh=slab(m.outline,m.base,m.top,m.color);
+      const water=m.basin?basinWaterOutline(m):null;
+      const mesh=slab(m.outline,m.base,m.top,m.color,water?[water]:[]);
       if(m.east){
         const [x,z]=centerOf(m.outline);
         label(eastLabel(m),x,m.top+4,z);
@@ -768,11 +779,7 @@ function create3D(T,OrbitControls,canvas,context){
         line.computeLineDistances();
         group.add(line);
       }
-      if(m.stp&&m.color==="#246e79"){
-        // Water surface inset leaves the raised concrete rim visible.
-        const [left,right,front,back]=m.box;
-        surface(rect((left+right)/2,(front+back)/2,right-left-1.6,back-front-1.6),m.top+.015,"#5daab4");
-      }
+      if(water)surface(water,m.top-Math.min(.25,m.top/2),basinWaterColor);
       if(!m.wing)continue;
       m.outline.forEach((a,i)=>wall(a,m.outline[(i+1)%m.outline.length],m.top,setting("parapet"),"#978d7e"));
       const floorHeight=(m.top-m.base)/17;
@@ -965,6 +972,7 @@ function createFallback(reason){
     }
     for(const m of sceneMasses){
       if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse?m.color:m.wing?"#285648":"#9ba7a0");
+      if(m.basin)poly(basinWaterOutline(m),basinWaterColor);
     }
     if(east){
       poly(east.outline,"#ddb88098");
