@@ -127,7 +127,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <p class="note" id="eastResult"></p>
 </section>
 <details id="eastSettings" open><summary>Worst-case east box (across 18 m East DP Road)</summary>
-<p class="note">Hypothetical square across the east road, centered on Aryaban's east frontage and parallel to the road. Its parcel and dimensions are estimates. The box stays at least 25 ft (7.62 m) beyond the road’s outer edge. Turn it off to remove it, or uncheck height matching to set a custom height.</p>
+<p class="note">Hypothetical square across the east road, centered on Aryaban's east frontage and parallel to the road. Its parcel and dimensions are estimates. The box stays at least 25 ft (7.62 m) from both roads. It can shift north to clear the south road extension. Turn it off to remove it, or uncheck height matching to set a custom height.</p>
 <label class="check"><input id="eastOn" type="checkbox" checked> Show East Worst-Case Box</label>
 <label class="check"><input id="eastMatch" type="checkbox" checked> Match Aryaban terrace height (Wing A)</label>
 <label class="check"><input id="eastRoof" type="checkbox"> Include tallest rooftop feature</label>
@@ -216,7 +216,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 </details>
 
 <details><summary>Model assumptions and sources</summary>
-<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
+<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The model extends the east road to the far end of the provisional STP parcel and the south road alongside the East Box. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
 <p><b>Solar position:</b> 18.6488069° N, 73.7281116° E, from the original map link. The approximate <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA equations</a> use local IST and 2026 dates. The 10 m reference gives theoretical shadow length on level ground. The 3D scene models direct sun and sky fill. Very long shadows can extend beyond the scene.</p>
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
 </details>
@@ -360,7 +360,26 @@ function strip(a,b,width){
 }
 const eastRoad=strip(planPoint([869,24]),planPoint([763,1064]),18);
 const southRoad=strip(planPoint([809,922]),planPoint([-60,898]),18);
-const roads=[{outline:eastRoad,name:"East DP road"},{outline:southRoad,name:"South DP road"}];
+const eastAxis=roadAxis(eastRoad[0],eastRoad[1]);
+const southAxis=roadAxis(southRoad[1],southRoad[0],-1);
+function roadAxis(a,b,side=1){
+  const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+  return {origin:a,forward:[dx/length,dz/length],out:[side*dz/length,-side*dx/length],length};
+}
+const dot2=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const roadOffsetOf=(p,axis)=>dot2([p[0]-axis.origin[0],p[1]-axis.origin[1]],axis.out);
+const roadStationOf=(p,axis)=>dot2([p[0]-axis.origin[0],p[1]-axis.origin[1]],axis.forward);
+const roadAt=(axis,s)=>[axis.origin[0]+s*axis.forward[0],axis.origin[1]+s*axis.forward[1]];
+function displayRoads(){
+  const parcel=buildStp().parcel,box=eastBox().outline;
+  const crossing=(axis,other)=>(18-roadOffsetOf(axis.origin,other))/dot2(axis.forward,other.out);
+  const eastEnd=Math.max(eastAxis.length,crossing(eastAxis,southAxis),...parcel.map(p=>roadStationOf(p,eastAxis)));
+  const eastStrip=strip(eastRoad[0],roadAt(eastAxis,eastEnd),18);
+  const southEnd=Math.max(southAxis.length,crossing(southAxis,eastAxis),...box.map(p=>roadStationOf(p,southAxis)));
+  const southStrip=strip(roadAt(southAxis,southEnd),southRoad[1],18);
+  return [{outline:eastStrip,name:"East DP road",labelAt:centerOf(eastRoad)},
+    {outline:southStrip,name:"South DP road",labelAt:centerOf(southRoad)}];
+}
 const centerOf=points=>points.reduce(([x,z],[px,pz])=>[x+px/points.length,z+pz/points.length],[0,0]);
 const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Garden",[655,744],"field"],["Multi-use court",[615,849],"field"],["Pool",[672,648],"poolLevel"],["Mandir · 25 ft",mandirPlanCenter,"mandir"]].map(([name,point,level])=>{
   const [x,z]=planPoint(point);
@@ -465,39 +484,35 @@ function sunInSouthFrame(worldSun){
 const clubhouseOutline=rect(22,40,17,6);
 const stpPresets={typical:[3.5,10],conservative:[4.5,12],tall:[6,16]};
 const metres=n=>n.toFixed(1)+" m";
-function clippedRoadSouth(xMin,xMax){
-  // Intersect road edges with the parcel's east/west limits, including vertices within the span.
-  const zValues=[];
-  for(const road of roads){
-    const outline=road.outline.map(siteToSouth);
-    outline.forEach(([x,z],i)=>{
-      if(x>=xMin&&x<=xMax)zValues.push(z);
-      const [bx,bz]=outline[(i+1)%outline.length];
-      for(const edge of [xMin,xMax]){
-        if((x<edge&&bx>edge)||(bx<edge&&x>edge))zValues.push(z+(bz-z)*(edge-x)/(bx-x));
-      }
-    });
-  }
-  return zValues.length?Math.max(...zValues):aryabanSouth;
-}
 function buildStp(){
   const width=setting("stpWidth"),depth=setting("stpDepth"),requested=setting("stpSetback");
-  const left=southCenter-width/2,right=southCenter+width/2;
-  const roadEdge=clippedRoadSouth(left,right);
-  const start=Math.max(aryabanSouth+requested,roadEdge+minRoadMargin);
+  let center=southCenter,start=aryabanSouth+requested;
+  const makeParcel=()=>rect(center,start+depth/2,width,depth).map(southToSite);
+  // Clear both infinite road corridors before measuring their display lengths.
+  // This keeps the parcel fixed when a road endpoint extends alongside it.
+  for(let i=0;i<4;i++){
+    const southGap=Math.min(...makeParcel().map(p=>roadOffsetOf(p,southAxis)))-18;
+    start+=Math.max(0,minRoadMargin-southGap)/dot2(southOut,southAxis.out);
+    const eastGap=-Math.max(...makeParcel().map(p=>roadOffsetOf(p,eastAxis)));
+    center-=Math.max(0,minRoadMargin-eastGap)/dot2(southAlong,eastAxis.out);
+  }
+  const parcel=makeParcel();
+  const southMargin=Math.min(...parcel.map(p=>roadOffsetOf(p,southAxis)))-18;
+  const eastMargin=-Math.max(...parcel.map(p=>roadOffsetOf(p,eastAxis)));
   const utilityDepth=11;
   const utilityZ=byId("stpPosition").value==="south"?start+depth-2-utilityDepth/2:start+2+utilityDepth/2;
   const basinZ=start+depth/2, basinDepth=depth-30;
   const make=(x,z,w,d,top,color)=>({outline:rect(x,z,w,d).map(southToSite),base:0,top,color,stp:true,box:[x-w/2,x+w/2,z-d/2,z+d/2]});
-  const utility=make(southCenter,utilityZ,Math.min(24,width*.4),utilityDepth,setting("stpUtility"),"#818c90");
+  const utility=make(center,utilityZ,Math.min(24,width*.4),utilityDepth,setting("stpUtility"),"#818c90");
   const basins=[-1,1].map(side=>({
-    ...make(southCenter+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"),
+    ...make(center+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"),
     basin:true
   }));
-  const parcel=rect(southCenter,start+depth/2,width,depth).map(southToSite);
-  const setbackLine=[[southCenter,aryabanSouth],[southCenter,start]].map(southToSite);
-  const marginLine=[[southCenter,roadEdge],[southCenter,start]].map(southToSite);
-  return {start,requested,roadMargin:start-roadEdge,utility,basins,parts:[...basins,utility],parcel,setbackLine,marginLine,end:Math.max(...parcel.map(([,z])=>z))};
+  const setbackLine=[[center,aryabanSouth],[center,start]].map(southToSite);
+  const nearFace=southToSite([center,start]),faceRoadOffset=roadOffsetOf(nearFace,southAxis)-18;
+  const marginLine=[nearFace.map((v,i)=>v-faceRoadOffset*southAxis.out[i]),nearFace];
+  return {start,requested,roadMargin:Math.min(southMargin,eastMargin),southMargin,eastMargin,
+    utility,basins,parts:[...basins,utility],parcel,setbackLine,marginLine,end:Math.max(...parcel.map(([,z])=>z))};
 }
 const basinWaterColor="#5daab4";
 function basinWaterOutline(basin){
@@ -581,7 +596,7 @@ function refreshStp(worldSun){
   const roofHit=highest>Math.min(aRoof,bRoof)&&(maxShadowHeight(stpReceivers.aRoof,sun,stp.parts)>aRoof||maxShadowHeight(stpReceivers.bRoof,sun,stp.parts)>bRoof);
   byId("stpSummary").textContent="Provisional placement · "+metres(stp.start-aryabanSouth)+" parcel setback in the model."+
     (stp.start-aryabanSouth>stp.requested+.01?" Shifted south to keep the road margin.":"")+
-    " Road-edge margin: "+stp.roadMargin.toFixed(2)+" m." ;
+    " Minimum road-edge margin: "+stp.roadMargin.toFixed(2)+" m." ;
   metrics.innerHTML=[
     ["Utility reach toward true north",metres(reach)],["Utility face distance",metres(actualGap)],["Road-edge margin",stp.roadMargin.toFixed(2)+" m"],
     ["Gap remaining along site axis",gap>=0?metres(gap):metres(-gap)+" past reference"],
@@ -629,10 +644,17 @@ function eastBox(){
   const terrace=setting("podium")+17*setting("northFloor");
   const roof=byId("eastRoof").checked?Math.max(setting("parapet"),setting("headroom"),setting("tank")):0;
   const top=byId("eastMatch").checked?terrace+roof:setting("eastHeight");
-  const first=frontageMiddle-size/2,last=frontageMiddle+size/2;
+  let first=frontageMiddle-size/2,last=frontageMiddle+size/2;
   const world=(s,d)=>[outerStart[0]+along[0]*s+across[0]*d,outerStart[1]+along[1]*s+across[1]*d];
-  return {outline:[world(first,setback),world(last,setback),world(last,setback+size),world(first,setback+size)],
-    box:[first,last,setback,setback+size],top,base:0,color:eastColor,east:true,gap:18+setback,setback,size};
+  const corners=()=>[world(first,setback),world(last,setback),world(last,setback+size),world(first,setback+size)];
+  const overlap=Math.max(0,Math.max(...corners().map(p=>roadOffsetOf(p,southAxis)))+minRoadMargin);
+  const northShift=overlap/dot2(along,southAxis.out);
+  first-=northShift;
+  last-=northShift;
+  const outline=corners();
+  const southMargin=-Math.max(...outline.map(p=>roadOffsetOf(p,southAxis)));
+  return {outline,box:[first,last,setback,setback+size],top,base:0,color:eastColor,east:true,
+    gap:18+setback,setback,size,northShift,southMargin};
 }
 function eastLabel(box){return "East Box ("+metres(box.top)+" · Est.)";}
 function westCheck(height,gap,sun){
@@ -685,10 +707,11 @@ function refreshEast(sun){
   const localSun=sunInSite(sun);
   const face=sun.up>0?Math.max(0,...eastReceivers.faces.map(p=>eastShadowHeightAt(p,localSun,box))):0;
   const boundary=sun.up>0?Math.max(0,...eastReceivers.boundary.map(p=>eastShadowHeightAt(p,localSun,box))):0;
-  summary.textContent=metres(box.top)+" high · "+metres(box.size)+" square · "+(box.size>=fullBoxSide?"full frontage or wider":"partial frontage")+" · provisional.";
+  summary.textContent=metres(box.top)+" high · "+metres(box.size)+" square · "+(box.size>=fullBoxSide?"full-frontage size":"partial-frontage size")+" · provisional. "+
+    (box.northShift>.01?"Shifted north to clear the south road.":"");
   const faceTop=setting("podium")+17*setting("northFloor");
   const clears=clearingTime(box);
-  metrics.innerHTML=[["Road + front margin",box.gap.toFixed(2)+" m"],["Road-edge margin",box.setback.toFixed(2)+" m"],["Due-west shadow reach",metres(check.reach)],
+  metrics.innerHTML=[["Road + front margin",box.gap.toFixed(2)+" m"],["East road margin",box.setback.toFixed(2)+" m"],["South road margin",box.southMargin.toFixed(2)+" m"],["Due-west shadow reach",metres(check.reach)],
     ["Height at nominal gap",check.hit?metres(check.hit):"Clear"],["Wing A face reached",face?metres(Math.min(faceTop,face)):"Clear"],
     ["Due-west reference clears",clears.dueWest],["Approx. east boundary clears",clears.plot]].map(([key,value])=>"<dt>"+key+"</dt><dd>"+value+"</dd>").join("");
   result.className="note "+(boundary>0?"hit":"clear");
@@ -1056,9 +1079,10 @@ function create3D(T,OrbitControls,canvas,context){
     clear(group);
     const podium=setting("podium"), courtyard=setting("court"), water=setting("poolLevel");
     surface(rect(50,70,550,465),0,"#aab9a0");
+    const roads=displayRoads();
     for(const road of roads){
       surface(road.outline,.04,"#a79b8c");
-      const [x,z]=centerOf(road.outline);
+      const [x,z]=road.labelAt;
       label(road.name,x,1.4,z);
     }
     // Keep the open courtyard at its own level. The extra height below the
@@ -1418,6 +1442,7 @@ function createFallback(reason){
     const stp=byId("stpOn").checked?buildStp():null;
     const east=byId("eastOn").checked?eastBox():null;
     const sun=sunInSite(worldSun);
+    const roads=displayRoads();
     const visible=[...site,...roads.flatMap(road=>road.outline),...existingNorth,...(stp?.parcel??[]),...(east?.outline??[])].map(point=>rotatePoint(point));
     const minX=Math.min(...visible.map(([x])=>x))-9,maxX=Math.max(...visible.map(([x])=>x))+9;
     const minZ=Math.min(...visible.map(([,z])=>z))-7,maxZ=Math.max(...visible.map(([,z])=>z))+7;
@@ -1545,7 +1570,7 @@ function createFallback(reason){
       tag(item.name,item.x,item.z);
     }
     if(byId("clubScenario").checked)tag("Clubhouse",22,40);
-    for(const road of roads){const [x,z]=centerOf(road.outline);tag(road.name+" · 18 m",x,z);}
+    for(const road of roads){const [x,z]=road.labelAt;tag(road.name+" · 18 m",x,z);}
     ctx.strokeStyle="#17392f";ctx.lineWidth=1.3;ctx.beginPath();
     const length=k*20>Math.min(130,w*.36)?5:20;
     const x1=14,x2=x1+k*length,y=h-17;
