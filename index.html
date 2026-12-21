@@ -130,7 +130,8 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <label for="siteRotation">North rotation <output id="siteRotationValue" for="siteRotation">21° clockwise</output><input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21"></label>
 <select id="rotationPresets" aria-label="North rotation preset"><option value="">Custom rotation</option><option value="21" selected>Mobile field reading (21°)</option><option value="35">Brochure North symbol (35°)</option></select>
 </div>
-<div class="viewer-tools"><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="mapLabelsOn" type="checkbox" checked> Map labels</label></div>
+<div class="viewer-tools"><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="mapLabelsOn" type="checkbox" checked> Map labels</label><label class="check"><input id="solarCanopiesOn" type="checkbox" checked> 20 ft solar canopies</label></div>
+<p class="note">Proposed panels over the pool, multi-use court and Mandir parking. The panel tops are 20 ft (6.10 m) above the local surfaces. The parking footprint is estimated.</p>
 
 <select id="camera" hidden aria-label="Saved camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select>
 <p id="phase" class="note"></p>
@@ -328,13 +329,45 @@ const openSpace=fromPlan([[541,591],[800,602],[773,824],[749,859],[704,893],[654
 const garden=fromPlan([[574,695],[735,695],[722,799],[574,799]]);
 const court=fromPlan([[553,806],[677,806],[677,892],[553,892]]);
 const gardenColor="#80a568",courtColor="#486e8a",courtStripeColor="#edf2e7";
-const courtStripes=[
-  [[560,813],[670,813],[670,814.4],[560,814.4]],
-  [[560,883.6],[670,883.6],[670,885],[560,885]],
-  [[560,813],[561.4,813],[561.4,885],[560,885]],
-  [[668.6,813],[670,813],[670,885],[668.6,885]],
-  [[614.3,813],[615.7,813],[615.7,885],[614.3,885]]
+const courtMarking=fromPlan([[560,813],[670,813],[670,885],[560,885]]);
+const courtInteriors=[
+  [[561.4,814.4],[614.3,814.4],[614.3,883.6],[561.4,883.6]],
+  [[615.7,814.4],[668.6,814.4],[668.6,883.6],[615.7,883.6]]
 ].map(fromPlan);
+const solarCanopyHeight=20*.3048;
+const solarCanopies=[
+  {name:"Pool",level:"poolLevel",bounds:[587,620,760,686]},
+  {name:"Multi-use court",bounds:[549,802,681,895]},
+  {name:"Mandir parking",level:"court",bounds:[365,829,510,883]}
+];
+function solarCanopyMasses(){
+  if(!byId("solarCanopiesOn").checked)return [];
+  const footprint=(left,front,right,back)=>fromPlan([[left,front],[right,front],[right,back],[left,back]]);
+  return solarCanopies.flatMap(({name,level,bounds:[left,front,right,back]})=>{
+    const floor=level?setting(level):0, top=floor+solarCanopyHeight;
+    const roof={outline:footprint(left,front,right,back),base:top-.18,top,solarCanopy:name,color:"#24466b"};
+    const postHalf=.12*planScale;
+    const posts=[left+1.5,right-1.5].flatMap(x=>[front+1.5,back-1.5].map(y=>({
+      outline:footprint(x-postHalf,y-postHalf,x+postHalf,y+postHalf),base:floor,top:roof.base,color:"#697783"
+    })));
+    return [roof,...posts];
+  });
+}
+let solarPanelImage;
+function solarPanels(){
+  if(solarPanelImage)return solarPanelImage;
+  solarPanelImage=document.createElement("canvas");
+  solarPanelImage.width=384;
+  solarPanelImage.height=192;
+  const ctx=solarPanelImage.getContext("2d");
+  ctx.fillStyle="#8299aa";
+  ctx.fillRect(0,0,384,192);
+  for(let row=0;row<4;row++)for(let col=0;col<8;col++){
+    ctx.fillStyle=(row+col)%2?"#274b74":"#21436d";
+    ctx.fillRect(col*48+1,row*48+1,46,46);
+  }
+  return solarPanelImage;
+}
 const mandirHeight=25*.3048;
 const mandirPlanCenter=[546,772];
 function mandirOutline(width,rounded){
@@ -944,8 +977,24 @@ function showZoom(value,minReached=false,maxReached=false){
 }
 const hideLabelsAt=1.18;
 const minDetailZoom=.6,maxDetailZoom=24;
+function scenePixelRatio(width,height){
+  // Keep high-density phone canvases sharp while bounding the render cost.
+  return Math.min(devicePixelRatio,3,Math.sqrt(2750000/(width*height)));
+}
+function drawNextFrame(draw){
+  let pending=false;
+  return ()=>{
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{
+      pending=false;
+      draw();
+    });
+  };
+}
 
 byId("path").onchange=()=>update(true);
+byId("solarCanopiesOn").onchange=()=>{viewer?.rebuild();update();};
 for(const input of document.querySelectorAll(".fields input,#future,#trees")){
   input.onchange=()=>{viewer?.rebuild();update();};
 }
@@ -956,6 +1005,7 @@ function masses(){
     ...perimeterWall,
     ...mandirTiers,
     ...poolPergola(),
+    ...solarCanopyMasses(),
     ...(byId("eastOn").checked?[eastBox()]:[]),
     ...(byId("stpOn").checked?buildStp().parts:[]),
     ...(byId("clubScenario").checked?[{outline:clubhouseOutline,base:0,top:5,color:"#adb2a8",clubhouse:true}]:[]),
@@ -976,7 +1026,6 @@ function masses(){
 function create3D(T,OrbitControls,canvas,context){
   const host=byId("viewport");
   const renderer=new T.WebGLRenderer({canvas,context,antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;
@@ -1048,6 +1097,19 @@ function create3D(T,OrbitControls,canvas,context){
     geometry.computeVertexNormals();
     return add(geometry,color);
   }
+  function solarCanopyRoof(mass){
+    const [a,b,,d]=mass.outline;
+    const width=Math.hypot(b[0]-a[0],b[1]-a[1]),depth=Math.hypot(d[0]-a[0],d[1]-a[1]);
+    const [x,z]=centerOf(mass.outline);
+    const mesh=add(new T.BoxGeometry(width,mass.top-mass.base,depth),"#ffffff",x,(mass.top+mass.base)/2,z);
+    mesh.rotation.y=-planHeading;
+    const panels=new T.CanvasTexture(solarPanels());
+    panels.colorSpace=T.SRGBColorSpace;
+    panels.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    mesh.material.map=panels;
+    label(mass.solarCanopy+" solar",x,mass.top+1.2,z);
+    return mesh;
+  }
   function surface(outline,y,color,holes=[]){
     const geometry=new T.ShapeGeometry(shape(outline,holes));
     geometry.rotateX(-Math.PI/2);
@@ -1090,7 +1152,7 @@ function create3D(T,OrbitControls,canvas,context){
   function rebuild(){
     clear(group);
     const podium=setting("podium"), courtyard=setting("court"), water=setting("poolLevel");
-    surface(rect(50,70,550,465),0,"#aab9a0");
+    surface(rect(50,70,550,465),0,"#aab9a0",[court]);
     const roads=displayRoads();
     for(const road of roads){
       surface(road.outline,.04,"#a79b8c");
@@ -1099,11 +1161,13 @@ function create3D(T,OrbitControls,canvas,context){
     }
     // Keep the open courtyard at its own level. The extra height below the
     // residential floors belongs under the A/B tower footprints.
-    surface(site,.015,"#bab29f");
-    surface(openSpace,.03,"#9ba97e");
+    surface(site,.015,"#bab29f",[court]);
+    surface(openSpace,.03,"#9ba97e",[court]);
     surface(garden,.05,gardenColor);
-    surface(court,.05,courtColor);
-    for(const stripe of courtStripes)surface(stripe,.055,courtStripeColor);
+    // Tile the court and its paint without overlapping faces at nearly the same depth.
+    surface(court,.05,courtColor,[courtMarking]);
+    surface(courtMarking,.05,courtStripeColor,courtInteriors);
+    for(const interior of courtInteriors)surface(interior,.05,courtColor);
     drawUnderlay3D();
     for(const outline of [west,north])slab(outline,0,podium,"#aaa18f");
     for(const elevation of [3,6]){
@@ -1146,7 +1210,7 @@ function create3D(T,OrbitControls,canvas,context){
     siteMasses=masses();
     for(const m of siteMasses){
       const water=m.basin?basinWaterOutline(m):null;
-      const mesh=m.topOutline?roundedTier(m):slab(m.outline,m.base,m.top,m.color,water?[water]:[]);
+      const mesh=m.solarCanopy?solarCanopyRoof(m):m.topOutline?roundedTier(m):slab(m.outline,m.base,m.top,m.color,water?[water]:[]);
       if(m.east){
         const [x,z]=centerOf(m.outline);
         label(eastLabel(m),x,m.top+4,z);
@@ -1180,6 +1244,7 @@ function create3D(T,OrbitControls,canvas,context){
     const roofLevels={west:podium+17*setting("westFloor"),north:podium+17*setting("northFloor"),wingC:setting("wingC"),field:0,poolLevel:water,mandir:mandirHeight};
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
+      if(siteMasses.some(m=>m.solarCanopy===item.name))continue;
       label(item.name,item.x,roofLevels[item.level]+2.2,item.z);
     }
     const [courtX,courtZ]=planPoint([466,658]);
@@ -1256,7 +1321,8 @@ function create3D(T,OrbitControls,canvas,context){
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
     camera.aspect=w/h;camera.updateProjectionMatrix();
-    renderer.setSize(w,h,false);draw();
+    renderer.setDrawingBufferSize(w,h,scenePixelRatio(w,h));
+    draw();
   }
   function chooseCamera(){
     camera.zoom=1;
@@ -1327,7 +1393,7 @@ function create3D(T,OrbitControls,canvas,context){
         camera.updateMatrixWorld();
       }
     }
-    draw();
+    requestDraw();
   }
   // Keep the camera outside the scene. Pinches and wheel events change its
   // field of view rather than shortening its distance to the orbit target.
@@ -1415,11 +1481,10 @@ function create3D(T,OrbitControls,canvas,context){
     }
     draw();
   }
-  let interactionFrame=0;
+  const requestDraw=drawNextFrame(draw);
   controls.addEventListener("change",()=>{
     keepCameraAboveGround();
-    if(interactionFrame)return;
-    interactionFrame=requestAnimationFrame(()=>{interactionFrame=0;draw();});
+    requestDraw();
   });
   rebuild();chooseCamera();resize();
   new ResizeObserver(resize).observe(host);
@@ -1439,6 +1504,7 @@ function createFallback(reason){
   byId("dragAction").hidden=true;
   let planarZoom=1,panX=0,panY=0,overview,siteAligned=false;
   const maxZoom=maxDetailZoom;
+  const requestDraw=drawNextFrame(draw);
   const pointers=new Map();
   function applyZoom(factor,fromX=host.clientWidth/2,fromY=host.clientHeight/2,toX=fromX,toY=fromY){
     const next=Math.min(maxZoom,Math.max(minDetailZoom,planarZoom*factor));
@@ -1446,7 +1512,7 @@ function createFallback(reason){
     panX=toX-host.clientWidth/2-(fromX-host.clientWidth/2-panX)*actual;
     panY=toY-host.clientHeight/2-(fromY-host.clientHeight/2-panY)*actual;
     planarZoom=next;
-    draw();
+    requestDraw();
   }
   const point=event=>{const bounds=canvas.getBoundingClientRect();return [event.clientX-bounds.left,event.clientY-bounds.top];};
   const pair=values=>({x:(values[0][0]+values[1][0])/2,y:(values[0][1]+values[1][1])/2,d:Math.hypot(values[0][0]-values[1][0],values[0][1]-values[1][1])});
@@ -1460,7 +1526,7 @@ function createFallback(reason){
     const before=[...pointers.values()],after=point(event),previous=pointers.get(event.pointerId);
     pointers.set(event.pointerId,after);
     if(before.length===1){
-      panX+=after[0]-previous[0];panY+=after[1]-previous[1];draw();
+      panX+=after[0]-previous[0];panY+=after[1]-previous[1];requestDraw();
     }else{
       const a=pair(before),b=pair([...pointers.values()]);
       if(a.d>0&&b.d>0)applyZoom(b.d/a.d,a.x,a.y,b.x,b.y);
@@ -1476,8 +1542,14 @@ function createFallback(reason){
   },{passive:false});
   let worldSun=solar(day(),minutes());
   function draw(){
-    const w=host.clientWidth,h=host.clientHeight,ratio=Math.min(devicePixelRatio,1.5);
-    canvas.width=w*ratio;canvas.height=h*ratio;
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h)return;
+    const ratio=scenePixelRatio(w,h);
+    const width=Math.floor(w*ratio),height=Math.floor(h*ratio);
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
+    ctx.resetTransform();
+    ctx.clearRect(0,0,width,height);
     const stp=byId("stpOn").checked?buildStp():null;
     const east=byId("eastOn").checked?eastBox():null;
     const sun=sunInSite(worldSun);
@@ -1488,7 +1560,6 @@ function createFallback(reason){
     const visible=[...site,...roads.flatMap(road=>road.outline),...existingNorth,...(stp?.parcel??[]),...(east?.outline??[])].map(project);
     const minX=Math.min(...visible.map(([x])=>x))-9,maxX=Math.max(...visible.map(([x])=>x))+9;
     const minZ=Math.min(...visible.map(([,z])=>z))-7,maxZ=Math.max(...visible.map(([,z])=>z))+7;
-    if(!w||!h)return;
     const topInset=70;
     const fit=Math.min((w-22)/(maxX-minX),Math.max(1,h-topInset-33)/(maxZ-minZ));
     const k=fit*planarZoom;
@@ -1510,15 +1581,19 @@ function createFallback(reason){
     const cos=Math.cos(angle),sin=Math.sin(angle);
     const [tx,tz]=project([0,0]);
     ctx.setTransform(ratio*k*cos,ratio*k*sin,-ratio*k*sin,ratio*k*cos,ratio*(ox+k*tx),ratio*(oz+k*tz));
-    function poly(outline,fill){
-      ctx.beginPath();outline.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));
-      ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    function poly(outline,fill,holes=[]){
+      ctx.beginPath();
+      for(const ring of [outline,...holes]){
+        ring.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));
+        ctx.closePath();
+      }
+      ctx.fillStyle=fill;ctx.fill("evenodd");
     }
     poly(rect(50,60,550,465),"#dbe6d7");
     for(const road of roads)poly(road.outline,"#c2b19d");
     poly(site,"#eee2cf");poly(openSpace,"#bac7a2");poly(rampOutline,"#b6ac9f");poly(pool,"#79b9c2");
     poly(garden,gardenColor);poly(court,courtColor);
-    for(const stripe of courtStripes)poly(stripe,courtStripeColor);
+    poly(courtMarking,courtStripeColor,courtInteriors);
     const reference=underlayPlacement();
     if(reference&&reference.opacity){
       ctx.save();
@@ -1534,7 +1609,7 @@ function createFallback(reason){
       for(const m of [...sceneMasses.filter(m=>!m.stp&&!m.east),...sceneMasses.filter(m=>m.stp&&!m.east)]){
         const dx=-sun.east*m.top/sun.up,dz=-sun.south*m.top/sun.up;
         const moved=(m.topOutline??m.outline).map(([x,z])=>[x+dx,z+dz]);
-        const floating=m.mandir||m.pergola;
+        const floating=m.mandir||m.pergola||m.solarCanopy;
         const base=floating?m.outline.map(([x,z])=>[x-sun.east*m.base/sun.up,z-sun.south*m.base/sun.up]):m.outline;
         const shade=m.stp?"#637c91":"#879381";
         if(floating)poly(base,shade);
@@ -1563,7 +1638,13 @@ function createFallback(reason){
       ctx.setLineDash([3,1.7]);ctx.lineWidth=1.1;ctx.strokeStyle=eastShadowColor;ctx.stroke();ctx.setLineDash([]);
     }
     for(const m of sceneMasses){
-      if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola?m.color:m.wing?"#285648":"#9ba7a0");
+      if(m.solarCanopy){
+        const [a,b,,d]=m.outline;
+        ctx.save();
+        ctx.transform(b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]);
+        ctx.drawImage(solarPanels(),0,0,1,1);
+        ctx.restore();
+      }else if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola?m.color:m.wing?"#285648":"#9ba7a0");
       if(m.topOutline)poly(m.topOutline,m.color);
       if(m.basin)poly(basinWaterOutline(m),basinWaterColor);
     }
@@ -1614,8 +1695,10 @@ function createFallback(reason){
     }
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
+      if(sceneMasses.some(m=>m.solarCanopy===item.name))continue;
       tag(item.name,item.x,item.z);
     }
+    for(const m of sceneMasses)if(m.solarCanopy)tag(m.solarCanopy+" solar",...centerOf(m.outline));
     if(byId("clubScenario").checked)tag("Clubhouse",22,40);
     for(const road of roads){const [x,z]=road.labelAt;tag(road.name+" · 18 m",x,z);}
     ctx.strokeStyle="#17392f";ctx.lineWidth=1.3;ctx.beginPath();
@@ -1823,7 +1906,7 @@ byId("clearUnderlay").onclick=()=>{
 };
 for(const id of ["underlayWidth","underlayEast","underlaySouth","underlayOpacity"])byId(id).onchange=refreshUnderlay;
 
-const scenarioIds=["time","date","siteRotation","path","mapLabelsOn","camera","future","trees","clubScenario","stpOn","stpPosition","eastOn","eastMatch","eastRoof",
+const scenarioIds=["time","date","siteRotation","path","mapLabelsOn","solarCanopiesOn","camera","future","trees","clubScenario","stpOn","stpPosition","eastOn","eastMatch","eastRoof",
   "scanTarget","roofWing","roofBuffer","solarCapacity","baselineYield",
   ...Object.values(fieldGroups).flat().map(field=>field[0]),...stpInputs.map(a=>a[0]),...eastInputs.map(a=>a[0])];
 function scenarioValues(){
