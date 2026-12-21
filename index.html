@@ -341,14 +341,14 @@ const solarCanopyHeight=20*.3048;
 const solarCanopies=[
   {name:"Pool",level:"poolLevel",bounds:[587,620,760,686]},
   {name:"Multi-use court",bounds:[549,802,681,895]},
-  {name:"Mandir parking",level:"court",bounds:[404,802,549,895]}
+  {name:"Mandir parking",level:"court",bounds:[499.5,802,549,895],columns:3}
 ];
 function solarCanopyMasses(){
   if(!byId("solarCanopiesOn").checked)return [];
   const footprint=(left,front,right,back)=>fromPlan([[left,front],[right,front],[right,back],[left,back]]);
-  return solarCanopies.flatMap(({name,level,bounds:[left,front,right,back]})=>{
+  return solarCanopies.flatMap(({name,level,bounds:[left,front,right,back],columns=8})=>{
     const floor=level?setting(level):0, top=floor+solarCanopyHeight;
-    const roof={outline:footprint(left,front,right,back),base:top-.18,top,solarCanopy:name,color:"#24466b"};
+    const roof={outline:footprint(left,front,right,back),base:top-.18,top,solarCanopy:name,columns,color:"#24466b"};
     const postHalf=.12*planScale;
     const posts=[left+1.5,right-1.5].flatMap(x=>[front+1.5,back-1.5].map(y=>({
       outline:footprint(x-postHalf,y-postHalf,x+postHalf,y+postHalf),base:floor,top:roof.base,color:"#697783"
@@ -356,20 +356,21 @@ function solarCanopyMasses(){
     return [roof,...posts];
   });
 }
-let solarPanelImage;
-function solarPanels(){
-  if(solarPanelImage)return solarPanelImage;
-  solarPanelImage=document.createElement("canvas");
-  solarPanelImage.width=384;
-  solarPanelImage.height=192;
-  const ctx=solarPanelImage.getContext("2d");
+const solarPanelImages=new Map();
+function solarPanels(columns){
+  if(solarPanelImages.has(columns))return solarPanelImages.get(columns);
+  const image=document.createElement("canvas");
+  image.width=columns*48;
+  image.height=192;
+  const ctx=image.getContext("2d");
   ctx.fillStyle="#8299aa";
-  ctx.fillRect(0,0,384,192);
-  for(let row=0;row<4;row++)for(let col=0;col<8;col++){
+  ctx.fillRect(0,0,image.width,image.height);
+  for(let row=0;row<4;row++)for(let col=0;col<columns;col++){
     ctx.fillStyle=(row+col)%2?"#274b74":"#21436d";
     ctx.fillRect(col*48+1,row*48+1,46,46);
   }
-  return solarPanelImage;
+  solarPanelImages.set(columns,image);
+  return image;
 }
 const mandirHeight=25*.3048;
 const mandirPlanCenter=[546,772];
@@ -1107,7 +1108,7 @@ function create3D(T,OrbitControls,canvas,context){
     const [x,z]=centerOf(mass.outline);
     const mesh=add(new T.BoxGeometry(width,mass.top-mass.base,depth),"#ffffff",x,(mass.top+mass.base)/2,z);
     mesh.rotation.y=-planHeading;
-    const panels=new T.CanvasTexture(solarPanels());
+    const panels=new T.CanvasTexture(solarPanels(mass.columns));
     panels.colorSpace=T.SRGBColorSpace;
     panels.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     mesh.material.map=panels;
@@ -1646,7 +1647,7 @@ function createFallback(reason){
         const [a,b,,d]=m.outline;
         ctx.save();
         ctx.transform(b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]);
-        ctx.drawImage(solarPanels(),0,0,1,1);
+        ctx.drawImage(solarPanels(m.columns),0,0,1,1);
         ctx.restore();
       }else if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola?m.color:m.wing?"#285648":"#9ba7a0");
       if(m.topOutline)poly(m.topOutline,m.color);
