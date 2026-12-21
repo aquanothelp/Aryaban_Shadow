@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aryaban · seasonal shadow movement</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#14312b;font:16px system-ui}main{max-width:1250px;margin:auto;padding:30px}h1{font-size:32px;margin-bottom:8px}p{line-height:1.6}.controls,article{background:white;border-radius:18px;padding:20px;margin:18px 0}.controls{display:flex;gap:20px;align-items:center;flex-wrap:wrap}input[type=range]{width:260px}input[type=number]{width:70px;padding:7px}button{background:#185c4a;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}article{margin:0;padding:16px}h2{font-size:20px}svg{width:100%;height:auto}small,.muted{color:#526c64}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #dbe5df}a{color:#185c4a}@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:16px}}
+</style><main><p class="muted">GK ARYABAN · KIWALE, PUNE · RERA P52100052225</p><h1>How shadows move around Aryaban</h1><p>The schematic follows your Google Maps screenshot. True north is toward the upper right and true south toward the lower left. All times IST. Compare a hot-season day, the June solstice and the December solstice. These are representative dates, not a single pattern for an entire season.</p>
+<div class="controls"><button id="play">▶ Play day</button><label>Time <input id="time" type="range" min="360" max="1140" step="5" value="720"> <b id="clock"></b></label><label>Object height <input id="height" type="number" min="1" max="200" value="30"> m</label></div>
+<div class="grid" id="cards"></div><article style="margin-top:20px"><h2>What to look for</h2><p><b>April:</b> morning shadows point roughly west, become very short and northward near solar noon, then extend east. <b>June:</b> shadows sweep southwest → south → southeast. <b>December:</b> shadows sweep northwest → north → northeast and stay much longer around noon.</p><p>Each arrow shows the direction a shadow points from an Aryaban building at the selected time. Arrow lengths are fixed. The length below each diagram is calculated for the selected height on level ground.</p><p>The road, courtyard and building positions are sketched from your tilted screenshot. I used its 293° camera heading to orient the diagram. The footprints, bearings of individual walls and building heights have not been surveyed. The sketch cannot show where a shadow edge lands or when it reaches a particular flat.</p><p>Length = height ÷ tan(sun elevation), on horizontal ground. Solar position uses <a href="https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA's approximate equations</a>, without terrain or atmospheric refraction. Sunrise and sunset are approximate geometric horizon crossings. Below-horizon shadows are not drawn. Project identity: <a href="https://reradetails.in/project/P52100052225">third-party RERA listing</a>; screenshot supplied by user confirms mapped site. Listing coordinates differ from the supplied map location, which is used here.</p></article></main><script>
+const rad=Math.PI/180;
+function sun(month,day,h){const n=Math.round((Date.UTC(2026,month-1,day)-Date.UTC(2026,0,0))/86400000),g=2*Math.PI/365*(n-1+(h-12)/24),eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),d=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),ha=(h*60+eq+4*73.7281116-330)/4-180,p=18.6488069*rad,e=Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(ha*rad)),az=(Math.atan2(Math.sin(ha*rad),Math.cos(ha*rad)*Math.sin(p)-Math.tan(d)*Math.cos(p))/rad+180+360)%360;return {e:e/rad,a:(az+180)%360,l:1/Math.tan(e)}}
+const seasons=[{m:4,d:15,title:"Hot season · 15 April",color:"#ba6b16"},{m:6,d:21,title:"Summer solstice · 21 June",color:"#157a67"},{m:12,d:21,title:"Winter solstice · 21 December",color:"#4269b2"}];
+const fmt=t=>{let n=Math.round(t*60);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
+const dir=a=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(a/22.5)%16];
+
+const mapHeading = 293;
+const wings = [
+  {points:"80,104 244,104 244,133 80,133", x:162,y:118},
+  {points:"219,139 248,139 248,255 219,255", x:233,y:198}
+];
+function direction(bearing) {
+  const angle = (bearing - mapHeading) * rad;
+  return [Math.sin(angle), -Math.cos(angle)];
+}
+function diagram(s,h) {
+  const p = sun(s.m,s.d,h);
+  const north = direction(0);
+  let noon = 12, peak = -90;
+  for (let t=11;t<=14;t+=.005) {
+    const elevation = sun(s.m,s.d,t).e;
+    if (elevation > peak) {peak = elevation; noon = t;}
+  }
+  let v = '<svg viewBox="0 0 340 345" role="img" aria-label="Aryaban building outline with shadow directions and true north">';
+  v += '<rect width="340" height="345" rx="12" fill="#f4f7f3"/>';
+  v += '<path d="M36 278 H309" stroke="#d7cfc2" stroke-width="21"/>';
+  v += '<text x="169" y="282" text-anchor="middle" font-size="11" fill="#524b41">Road side</text>';
+  v += '<rect x="71" y="96" width="190" height="168" rx="3" fill="none" stroke="#8a9d93" stroke-dasharray="4 4"/>';
+  v += '<rect x="88" y="209" width="84" height="40" rx="4" fill="#deebdc"/>';
+  v += '<text x="130" y="234" text-anchor="middle" font-size="10" fill="#435b4f">Amenities</text>';
+  v += '<text x="143" y="175" text-anchor="middle" font-size="12" fill="#435b4f">Courtyard</text>';
+  v += '<text x="266" y="162" font-size="9" fill="#53675d">Marvel /</text><text x="266" y="174" font-size="9" fill="#53675d">Kasturi side</text>';
+  for (const wing of wings) {
+    v += '<polygon points="'+wing.points+'" fill="#285648" stroke="#183f33"/>';
+  }
+  v += '<text x="158" y="122" text-anchor="middle" font-size="11" fill="white">Aryaban</text>';
+  v += '<text x="234" y="195" text-anchor="middle" font-size="10" fill="white" transform="rotate(90 234 195)">Aryaban</text>';
+  const compassX = 50, compassY = 72;
+  v += '<circle cx="'+compassX+'" cy="'+compassY+'" r="24" fill="white" stroke="#a0afa7"/>';
+  v += '<path d="M'+(compassX-19*north[0])+','+(compassY-19*north[1])+' L'+(compassX+19*north[0])+','+(compassY+19*north[1])+'" stroke="#263f35" stroke-width="2"/>';
+  for (const [mark,sign] of [['N',1],['S',-1]]) {
+    v += '<text x="'+(compassX+35*sign*north[0])+'" y="'+(compassY+35*sign*north[1]+4)+'" text-anchor="middle" font-size="12" font-weight="bold" fill="#263f35">'+mark+'</text>';
+  }
+  if (p.e > 0) {
+    const [dx,dy] = direction(p.a);
+    for (const {x,y} of wings) {
+      const length = 62;
+      const ex = x+length*dx, ey = y+length*dy;
+      const bx = ex-10*dx, by = ey-10*dy;
+      v += '<path d="M'+x+','+y+' L'+ex+','+ey+'" stroke="white" stroke-width="7" stroke-linecap="round"/>';
+      v += '<path d="M'+x+','+y+' L'+ex+','+ey+'" stroke="'+s.color+'" stroke-width="4" stroke-linecap="round"/>';
+      v += '<polygon points="'+ex+','+ey+' '+(bx+6*dy)+','+(by-6*dx)+' '+(bx-6*dy)+','+(by+6*dx)+'" fill="'+s.color+'" stroke="white" stroke-width="1"/>';
+    }
+  }
+  v += '<text x="170" y="323" text-anchor="middle" font-size="11" fill="#435b4f">Approximate plan · arrows show direction only</text></svg>';
+  return {v,p,noon};
+}
+function render(){let h=+document.querySelector("#time").value/60,H=Math.max(1,+document.querySelector("#height").value||30);document.querySelector("#clock").textContent=fmt(h)+" IST";document.querySelector("#cards").innerHTML=seasons.map(s=>{let{v,p,noon}=diagram(s,h);let first=null,last=null;for(let t=0;t<24;t+=1/60)if(sun(s.m,s.d,t).e>0){if(first===null)first=t;last=t}return '<article><h2 style="color:'+s.color+'">'+s.title+'</h2>'+v+'<p><b>'+(p.e>0?dir(p.a)+' shadow · '+(p.l*H).toFixed(1)+' m':'Sun below horizon')+'</b><br>'+(p.e>0?'Sun elevation '+p.e.toFixed(1)+'° · length '+p.l.toFixed(2)+'H':'No direct-sun shadow')+'</p><small>Solar noon '+fmt(noon)+' IST<br>Geometric daylight ≈ '+fmt(first)+'–'+fmt(last)+'</small></article>'}).join("")}
+let timer;document.querySelector("#time").oninput=render;document.querySelector("#height").oninput=render;document.querySelector("#play").onclick=function(){if(timer){clearInterval(timer);timer=null;this.textContent="▶ Play day"}else{this.textContent="❚❚ Pause";timer=setInterval(()=>{let e=document.querySelector("#time");e.value=+e.value>=1140?360:+e.value+5;render()},120)}};render();
+</script></html>
