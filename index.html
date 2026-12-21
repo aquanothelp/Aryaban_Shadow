@@ -74,6 +74,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 .stp-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.stp-table th,.stp-table td{padding:4px;border-bottom:1px solid #dce8e0}
 .stp-legend{display:flex;flex-wrap:wrap;gap:6px 16px}.stp-legend span::before{content:"";display:inline-block;width:16px;height:10px;margin-right:5px;border:1px solid #527669;background:#285648}
 .stp-legend .estimated::before{border:2px dashed #2e777d;background:#e5f4f1}.stp-legend .shadow-key::before{background:#637c91;border-color:#637c91}.stp-legend .east-key::before{background:#d9b274;border:2px dashed #98632e}
+.stp-legend .bg-key::before{border:2px dashed #736749;background:#ded4b6}
 
 .analysis-controls{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:end;margin:8px 0}
 .analysis-controls label{display:grid;gap:3px;font-size:14px;min-width:0}
@@ -142,7 +143,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 
 </div></details>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
-<div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
+<div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span><span class="bg-key">BG (Burial Ground) · estimated</span></div>
 <section class="stp-card" aria-labelledby="stpImpactHeading">
 <h2 id="stpImpactHeading">South STP shadow impact</h2>
 <p class="note" id="stpSummary"></p>
@@ -246,9 +247,10 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 </details>
 
 <details><summary>Model assumptions and sources</summary>
-<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The model extends the east road to the far end of the provisional STP parcel and the south road alongside the East Box. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
+<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. Both modeled roads extend in both directions to the edges of the 900 × 800 m ground plane. The extensions follow the drawn alignments. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
 <p><b>Solar position:</b> 18.6488069° N, 73.7281116° E, from the original map link. The approximate <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA equations</a> use local IST and 2026 dates. The 10 m reference gives theoretical shadow length on level ground. The 3D scene models direct sun and sky fill. Very long shadows can extend beyond the scene.</p>
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
+<p>The estimated <b>BG (Burial Ground)</b> parcel in the southeast measures 85 × 60 m and sits 50 ft (15.24 m) from the outer edge of each DP road. The modeled structure is 4 m tall.</p>
 </details>
 <p class="note">The compound wall follows the full plot perimeter at 1.50 m above grade. The model uses the section’s 0.70 m stone base (450 mm thick) and 0.80 m upper masonry zone (230 mm thick), with a simplified PCC coping profile. Gate openings are not modeled.</p>
 <p class="note">The mandir is 25 ft (7.62 m) tall at the marked location. Its roof profile follows the 15:43 photos. The footprint remains estimated because the foreground car is closer to the camera. The 15:46 refuge photo shows the open slats over the pool. Pergola dimensions are estimates.</p>
@@ -427,21 +429,26 @@ const eastAxis=roadAxis(eastRoad[0],eastRoad[1]);
 const southAxis=roadAxis(southRoad[1],southRoad[0],-1);
 function roadAxis(a,b,side=1){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
-  return {origin:a,forward:[dx/length,dz/length],out:[side*dz/length,-side*dx/length],length};
+  return {origin:a,forward:[dx/length,dz/length],out:[side*dz/length,-side*dx/length]};
 }
 const dot2=(a,b)=>a[0]*b[0]+a[1]*b[1];
 const roadOffsetOf=(p,axis)=>dot2([p[0]-axis.origin[0],p[1]-axis.origin[1]],axis.out);
-const roadStationOf=(p,axis)=>dot2([p[0]-axis.origin[0],p[1]-axis.origin[1]],axis.forward);
-const roadAt=(axis,s)=>[axis.origin[0]+s*axis.forward[0],axis.origin[1]+s*axis.forward[1]];
-function displayRoads(){
-  const parcel=buildStp().parcel,box=eastBox().outline;
-  const crossing=(axis,other)=>(18-roadOffsetOf(axis.origin,other))/dot2(axis.forward,other.out);
-  const eastEnd=Math.max(eastAxis.length,crossing(eastAxis,southAxis),...parcel.map(p=>roadStationOf(p,eastAxis)));
-  const eastStrip=strip(eastRoad[0],roadAt(eastAxis,eastEnd),18);
-  const southEnd=Math.max(southAxis.length,crossing(southAxis,eastAxis),...box.map(p=>roadStationOf(p,southAxis)));
-  const southStrip=strip(roadAt(southAxis,southEnd),southRoad[1],18);
-  return [{outline:eastStrip,name:"East DP road",labelAt:centerOf(eastRoad)},
-    {outline:southStrip,name:"South DP road",labelAt:centerOf(southRoad)}];
+function roadAcrossGround(axis){
+  const [left,right,north,south]=groundBounds;
+  function edge(offset){
+    const origin=axis.origin.map((value,i)=>value+axis.out[i]*offset);
+    let start=-Infinity,end=Infinity;
+    for(const [i,low,high] of [[0,left,right],[1,north,south]]){
+      const direction=axis.forward[i];
+      if(Math.abs(direction)<1e-9)continue;
+      const a=(low-origin[i])/direction,b=(high-origin[i])/direction;
+      start=Math.max(start,Math.min(a,b));
+      end=Math.min(end,Math.max(a,b));
+    }
+    return [start,end].map(s=>origin.map((value,i)=>value+s*axis.forward[i]));
+  }
+  const [innerStart,innerEnd]=edge(0),[outerStart,outerEnd]=edge(18);
+  return [innerStart,innerEnd,outerEnd,outerStart];
 }
 const centerOf=points=>points.reduce(([x,z],[px,pz])=>[x+px/points.length,z+pz/points.length],[0,0]);
 const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Garden",[655,744],"field"],["Multi-use court",[615,849],"field"],["Pool",[672,648],"poolLevel"],["Mandir · 25 ft",mandirPlanCenter,"mandir"]].map(([name,point,level])=>{
@@ -451,6 +458,28 @@ const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing
 // Use the same bearing as Aryaban's northern boundary. The offset and depth are estimates.
 const existingNorth=strip(planPoint([65,2]),planPoint([801,-38]),21);
 const rect = (x,z,w,d) => [[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
+const groundOutline=rect(50,70,900,800);
+const groundBounds=boundsOf(groundOutline);
+const displayRoads=[
+  {outline:roadAcrossGround(eastAxis),name:"East DP road",labelAt:centerOf(eastRoad)},
+  {outline:roadAcrossGround(southAxis),name:"South DP road",labelAt:centerOf(southRoad)}
+];
+const burialGroundLabel="BG (Burial Ground)";
+const burialGroundColor="#ded4b6",burialGroundEdge="#736749";
+function buildBurialGround(){
+  const roadClearance=18+50*.3048;
+  const toSite=([s,d])=>southAxis.origin.map((value,i)=>
+    value+s*southAxis.forward[i]+(roadClearance+d)*southAxis.out[i]);
+  const parcelFrame=rect(42.5,30,85,60);
+  const nearestEast=Math.min(...parcelFrame.map(point=>roadOffsetOf(toSite(point),eastAxis)));
+  const start=(roadClearance-nearestEast)/dot2(southAxis.forward,eastAxis.out);
+  const place=points=>points.map(([s,d])=>toSite([s+start,d]));
+  return {
+    parcel:place(parcelFrame),
+    structure:{outline:place(rect(42.5,25,24,14)),base:0,top:4,color:"#9e8d72",burialGround:true}
+  };
+}
+const burialGround=buildBurialGround();
 const fieldGroups = {
   levels: [["podium","Residential base (m)",9,20],["westFloor","Wing B slab (m)",2.9,6],["northFloor","Wing A slab (m)",2.9,6],["parapet","Parapet (m)",1.2,4],["headroom","Lift / stair bulkhead (m)",4,10],["tank","Tank above roof (m)",4.5,10],["wingC","C main block (m)",23.5,60],["court","Courtyard level (m)",0,20],["poolLevel","Pool surface level (m)",0,20]],
   nearby: [["nearN","North block (m)",35,120],["nearE","East test block (m)",0,120],["nearS","South test block (m)",0,120],["nearW","West test block (m)",0,120],["futureHeight","Future SE tower (m)",60,140]]
@@ -1011,6 +1040,7 @@ function masses(){
     ...mandirTiers,
     ...poolPergola(),
     ...solarCanopyMasses(),
+    burialGround.structure,
     ...(byId("eastOn").checked?[eastBox()]:[]),
     ...(byId("stpOn").checked?buildStp().parts:[]),
     ...(byId("clubScenario").checked?[{outline:clubhouseOutline,base:0,top:5,color:"#adb2a8",clubhouse:true}]:[]),
@@ -1037,7 +1067,7 @@ function create3D(T,OrbitControls,canvas,context){
   host.prepend(renderer.domElement);
   const scene=new T.Scene();
   scene.background=new T.Color("#dcece9");
-  const camera=new T.PerspectiveCamera(48,1,.15,950);
+  const camera=new T.PerspectiveCamera(48,1,.15,1500);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableZoom=false;
   controls.screenSpacePanning=false;
@@ -1157,13 +1187,20 @@ function create3D(T,OrbitControls,canvas,context){
   function rebuild(){
     clear(group);
     const podium=setting("podium"), courtyard=setting("court"), water=setting("poolLevel");
-    surface(rect(50,70,550,465),0,"#aab9a0",[court]);
-    const roads=displayRoads();
-    for(const road of roads){
+    surface(groundOutline,0,"#aab9a0",[court]);
+    for(const road of displayRoads){
       surface(road.outline,.04,"#a79b8c");
       const [x,z]=road.labelAt;
       label(road.name,x,1.4,z);
     }
+    surface(burialGround.parcel,.02,burialGroundColor);
+    const bgPoints=[...burialGround.parcel,burialGround.parcel[0]].map(([x,z])=>new T.Vector3(x,.1,z));
+    const bgBorder=new T.Line(new T.BufferGeometry().setFromPoints(bgPoints),
+      new T.LineDashedMaterial({color:burialGroundEdge,dashSize:2,gapSize:1.2}));
+    bgBorder.computeLineDistances();
+    group.add(bgBorder);
+    const [bgX,bgZ]=centerOf(burialGround.structure.outline);
+    label(burialGroundLabel,bgX,burialGround.structure.top+1.8,bgZ);
     // Keep the open courtyard at its own level. The extra height below the
     // residential floors belongs under the A/B tower footprints.
     surface(site,.015,"#bab29f",[court]);
@@ -1267,6 +1304,7 @@ function create3D(T,OrbitControls,canvas,context){
     const farNorth=Math.min(-106,...east.map(([,z])=>z-5));
     const boxSouth=Math.max(farSouth,...east.map(([,z])=>z+5));
     for(const x of [-106,farEast])for(const z of [farNorth,boxSouth])for(const y of [0,top])shadowBounds.push(new T.Vector3(x,y,z));
+    for(const [x,z] of burialGround.parcel)shadowBounds.push(new T.Vector3(x,0,z),new T.Vector3(x,burialGround.structure.top,z));
     applySiteRotation();
     sunGuideKey="";
     renderer.shadowMap.needsUpdate=true;
@@ -1286,8 +1324,11 @@ function create3D(T,OrbitControls,canvas,context){
   function keepCameraAboveGround(){
     // Translate camera and target together so clamping never changes the view angle.
     const target=controls.target;
-    const shiftX=T.MathUtils.clamp(target.x,-150,220)-target.x;
-    const shiftZ=T.MathUtils.clamp(target.z,-150,245)-target.z;
+    const [left,right,north,south]=groundBounds;
+    const [x,z]=rotatePoint([target.x,target.z],-rotationDelta());
+    const limitX=T.MathUtils.clamp(x,left+30,right-30),limitZ=T.MathUtils.clamp(z,north+30,south-30);
+    const [worldX,worldZ]=limitX===x&&limitZ===z?[target.x,target.z]:rotatePoint([limitX,limitZ]);
+    const shiftX=worldX-target.x,shiftZ=worldZ-target.z;
     const shiftY=Math.max(0,.7-camera.position.y,-target.y);
     if(shiftX||shiftY||shiftZ){
       const correction=new T.Vector3(shiftX,shiftY,shiftZ);
@@ -1478,9 +1519,12 @@ function create3D(T,OrbitControls,canvas,context){
       sunLight.target.updateMatrixWorld();
       const c=sunLight.shadow.camera;
       c.position.copy(sunLight.position);c.lookAt(origin);c.updateMatrixWorld();
-      const bounds=new T.Box3().setFromPoints(shadowBounds.map(point=>point.clone().applyMatrix4(group.matrixWorld).applyMatrix4(c.matrixWorldInverse)));
+      const toLight=point=>point.clone().applyMatrix4(group.matrixWorld).applyMatrix4(c.matrixWorldInverse);
+      const bounds=new T.Box3().setFromPoints(shadowBounds.map(toLight));
       c.left=bounds.min.x-3;c.right=bounds.max.x+3;c.bottom=bounds.min.y-3;c.top=bounds.max.y+3;
-      c.near=Math.max(.2,-bounds.max.z-5);c.far=-bounds.min.z+5;
+      // Distant ground can receive long shadows without widening the caster frustum.
+      const groundDepth=Math.max(...groundOutline.map(([x,z])=>-toLight(new T.Vector3(x,0,z)).z));
+      c.near=Math.max(.2,-bounds.max.z-5);c.far=Math.max(-bounds.min.z,groundDepth)+5;
       c.updateProjectionMatrix();
       renderer.shadowMap.needsUpdate=true;
     }
@@ -1558,11 +1602,10 @@ function createFallback(reason){
     const stp=byId("stpOn").checked?buildStp():null;
     const east=byId("eastOn").checked?eastBox():null;
     const sun=sunInSite(worldSun);
-    const roads=displayRoads();
     const heading=siteAligned?siteAlignedHeading():0;
     const angle=rotationDelta()+heading;
     const project=point=>rotatePoint(point,angle);
-    const visible=[...site,...roads.flatMap(road=>road.outline),...existingNorth,...(stp?.parcel??[]),...(east?.outline??[])].map(project);
+    const visible=[...site,...eastRoad,...southRoad,...existingNorth,...burialGround.parcel,...(stp?.parcel??[]),...(east?.outline??[])].map(project);
     const minX=Math.min(...visible.map(([x])=>x))-9,maxX=Math.max(...visible.map(([x])=>x))+9;
     const minZ=Math.min(...visible.map(([,z])=>z))-7,maxZ=Math.max(...visible.map(([,z])=>z))+7;
     const topInset=70;
@@ -1594,8 +1637,9 @@ function createFallback(reason){
       }
       ctx.fillStyle=fill;ctx.fill("evenodd");
     }
-    poly(rect(50,60,550,465),"#dbe6d7");
-    for(const road of roads)poly(road.outline,"#c2b19d");
+    poly(groundOutline,"#dbe6d7");
+    for(const road of displayRoads)poly(road.outline,"#c2b19d");
+    poly(burialGround.parcel,burialGroundColor);
     poly(site,"#eee2cf");poly(openSpace,"#bac7a2");poly(rampOutline,"#b6ac9f");poly(pool,"#79b9c2");
     poly(garden,gardenColor);poly(court,courtColor);
     poly(courtMarking,courtStripeColor,courtInteriors);
@@ -1649,7 +1693,7 @@ function createFallback(reason){
         ctx.transform(b[0]-a[0],b[1]-a[1],d[0]-a[0],d[1]-a[1],a[0],a[1]);
         ctx.drawImage(solarPanels(m.columns),0,0,1,1);
         ctx.restore();
-      }else if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola?m.color:m.wing?"#285648":"#9ba7a0");
+      }else if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola||m.burialGround?m.color:m.wing?"#285648":"#9ba7a0");
       if(m.topOutline)poly(m.topOutline,m.color);
       if(m.basin)poly(basinWaterOutline(m),basinWaterColor);
     }
@@ -1657,6 +1701,14 @@ function createFallback(reason){
       poly(east.outline,"#ddb88098");
       ctx.setLineDash([3,1.7]);ctx.lineWidth=1.15;ctx.strokeStyle=eastShadowColor;ctx.stroke();ctx.setLineDash([]);
     }
+    ctx.setLineDash([3,1.7]);
+    ctx.lineWidth=1.15;
+    ctx.strokeStyle=burialGroundEdge;
+    ctx.beginPath();
+    burialGround.parcel.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
     if(stp){
       ctx.setLineDash([3,1.6]);ctx.lineWidth=1;ctx.strokeStyle=stpOutlineColor;
       for(const points of [[...stp.parcel,stp.parcel[0]],stp.setbackLine]){
@@ -1705,7 +1757,8 @@ function createFallback(reason){
     }
     for(const m of sceneMasses)if(m.solarCanopy)tag(m.solarCanopy+" solar",...centerOf(m.outline));
     if(byId("clubScenario").checked)tag("Clubhouse",22,40);
-    for(const road of roads){const [x,z]=road.labelAt;tag(road.name+" · 18 m",x,z);}
+    tag(burialGroundLabel,...centerOf(burialGround.structure.outline),burialGroundEdge);
+    for(const road of displayRoads){const [x,z]=road.labelAt;tag(road.name+" · 18 m",x,z);}
     ctx.strokeStyle="#17392f";ctx.lineWidth=1.3;ctx.beginPath();
     const length=k*20>Math.min(130,w*.36)?5:20;
     const x1=14,x2=x1+k*length,y=h-17;
