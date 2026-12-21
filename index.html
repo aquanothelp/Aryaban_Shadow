@@ -26,6 +26,15 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 .fields label{font-size:14px}.fields input{display:block;width:100%;min-width:0}.check{display:inline-flex;align-items:center;min-height:44px;gap:5px}
 .note{font-size:13px;color:#435c51}.viewer-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.viewer-tools select{max-width:64%}a{color:#185e4c}
 @media(max-width:440px){main{padding-top:12px}.row button{font-size:14px;padding:6px}.status strong{font-size:17px}.viewer-tools{font-size:14px}}
+
+.stp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stp-grid label{display:block;font-size:14px}.stp-grid output{font-weight:700;white-space:nowrap}
+.stp-card{background:white;border-radius:12px;margin:8px 0;padding:12px}.stp-card h2{font-size:18px;margin:0}
+.stp-card dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0}.stp-card dd{margin:0;font-weight:650;text-align:right}
+.stp-card ul{padding-left:22px;margin:8px 0}.stp-card li{margin:4px 0}.stp-card .hit{color:#865313}.stp-card .clear{color:#17644d}
+.stp-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.stp-table th,.stp-table td{padding:4px;border-bottom:1px solid #dce8e0}
+.stp-legend{display:flex;flex-wrap:wrap;gap:6px 16px}.stp-legend span::before{content:"";display:inline-block;width:16px;height:10px;margin-right:5px;border:1px solid #527669;background:#285648}
+.stp-legend .estimated::before{border:2px dashed #2e777d;background:#e5f4f1}.stp-legend .shadow-key::before{background:#637c91;border-color:#637c91}.stp-legend .east-key::before{background:#d9b274;border:2px dashed #98632e}
 </style>
 </head>
 <body><main>
@@ -38,9 +47,63 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <div class="ends"><span>January</span><span>December 2026</span></div>
 <div class="row" id="presets"><button data-day="80">21 Mar</button><button data-day="105">15 Apr</button><button data-day="172">21 Jun</button><button data-day="266">23 Sep</button><button data-day="355">21 Dec</button></div>
 </section>
+<section class="controls" aria-label="Site orientation">
+<label for="siteRotation">North rotation · <output id="siteRotationValue" for="siteRotation">21° clockwise</output></label>
+<input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21">
+<div class="ends"><span>0° · page-up</span><span>45° · clockwise</span></div>
+<div class="row" id="rotationPresets">
+<button type="button" data-rotation="21" aria-pressed="true">Mobile field reading (21°)</button>
+<button type="button" data-rotation="35" aria-pressed="false">Brochure North symbol (35°)</button>
+</div>
+<p class="note">The brochure arrow leans left of page-up. Rotate the drawing clockwise to bring that arrow to true north.</p>
+</section>
 <div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label></div>
 <div id="viewport" aria-label="Interactive shadow scene"><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div></div>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
+<div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
+<section class="stp-card" aria-labelledby="stpImpactHeading">
+<h2 id="stpImpactHeading">South STP shadow impact</h2>
+<p class="note" id="stpSummary"></p>
+<dl id="stpMetrics"></dl>
+<ul id="stpChecks"></ul>
+<p class="note">Checks exclude shadows from Aryaban and other neighbours. Wall and amenity results sample the modeled outlines and levels.</p>
+</section>
+<section class="stp-card" aria-labelledby="eastImpactHeading">
+<h2 id="eastImpactHeading">East box morning shadow</h2>
+<p class="note" id="eastSummary"></p>
+<dl id="eastMetrics"></dl>
+<p class="note" id="eastResult"></p>
+</section>
+<details id="eastSettings" open><summary>Worst-case east box (across 18 m East DP Road)</summary>
+<p class="note">Hypothetical square across the east road, centered on Aryaban's east frontage and parallel to the road. Its parcel and dimensions are estimates. The box stays outside the road.</p>
+<label class="check"><input id="eastOn" type="checkbox" checked> Show East Worst-Case Box</label>
+<label class="check"><input id="eastMatch" type="checkbox" checked> Match Aryaban terrace height (Wing A)</label>
+<label class="check"><input id="eastRoof" type="checkbox"> Include tallest rooftop feature</label>
+<div class="row" id="eastPresets">
+<button type="button" data-east="0">Full box · 18 m gap</button>
+<button type="button" data-east="6">Full box · 24 m gap</button>
+<button type="button" data-east="off">Off</button>
+</div>
+<div class="stp-grid" id="eastSliders"></div>
+<details><summary>21 December 2026 east box reference</summary>
+<p class="note">Due-west check for a 58.3 m box and an 18 m gap. The rotated footprint can still shade a sampled part of Aryaban after the due-west check clears.</p>
+<table class="stp-table"><thead><tr><th scope="col">IST</th><th scope="col">Westward reach</th><th scope="col">Reference height reached</th></tr></thead><tbody id="eastReference"></tbody></table>
+</details>
+</details>
+<details id="stpSettings" open><summary>Proposed South STP (20 MLD, Kiwale S. No. 96)</summary>
+<p class="note">Provisional scenario south of Aryaban. An <a href="https://www.mpcb.gov.in/sites/default/files/MPR%20Aug%202024%20send%20to%20NRCD.pdf#page=17">older MPCB report</a> identifies Survey No. 96. The <a href="https://nmcg.nic.in/writereaddata/fileupload/ngtmpr/38_Maharashtra%20-%20MPR%20August%202026.pdf#page=12">August 2026 progress report</a> lists 20 MLD and a March 2028 target. The exact parcel, process layout, heights and road clearance have not been verified.</p>
+<label class="check"><input id="stpOn" type="checkbox" checked> Show Proposed South STP</label>
+<div class="row" id="stpPresets">
+<button type="button" data-stp="typical">Typical · 3.5 / 10 m</button><button type="button" data-stp="conservative">Conservative · 4.5 / 12 m</button><button type="button" data-stp="tall">Covered / tall outlier · 6 / 16 m</button><button type="button" data-stp="off">Off</button>
+</div>
+<div class="stp-grid" id="stpSliders"></div>
+<label for="stpPosition">Provisional utility location</label>
+<select id="stpPosition"><option value="north">North-facing edge · closest</option><option value="south">South / rear edge · farther</option></select>
+<p class="note">The requested setback is measured along the model’s south axis from Aryaban’s southern edge. Where it overlaps the modeled DP road, the parcel shifts to clear the road. The live card reports actual model distances.</p>
+<details><summary>21 December 2026 reference lengths</summary>
+<p class="note">These are total ground shadow lengths along the shadow bearing for 10 m and 12 m structures. The northward projection is usually shorter.</p>
+<table class="stp-table"><thead><tr><th scope="col">IST</th><th scope="col">Sun elevation</th><th scope="col">10 m</th><th scope="col">12 m</th></tr></thead><tbody id="stpReference"></tbody></table>
+</details></details>
 <details><summary>Building and surface heights</summary>
 <p class="note">The building section shows parking at +0.00 m, podium levels at +3.00 m and +6.00 m, and the first residential level at +9.00 m. The 9 m default sets the residential base. The 6 m button reproduces the earlier model for comparison.</p>
 <div class="fields" id="levels"></div>
@@ -53,13 +116,15 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <div class="row" id="neighborPresets"><button type="button" data-neighbours="current">North only</button><button type="button" data-neighbours="illustrative">Try neighbours on all sides</button></div>
 <p class="note">The south test block lets you explore a Shelter 24 scenario. Its footprint, position and height are illustrative.</p>
 <label class="check"><input type="checkbox" id="future"> Show future tower</label>
+<label class="check"><input type="checkbox" id="clubScenario"> Show illustrative 5 m clubhouse</label><p class="note">Off by default to match the current open field beside the pool.</p>
 <label class="check"><input type="checkbox" id="trees"> Show tree canopies</label>
 </details>
 <details><summary>Model assumptions and sources</summary>
-<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The drawing is rotated approximately 35° from page-up using the printed north symbol. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The pool is beside open ground. The multipurpose court and garden areas are empty fields, shown as one flat surface.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
+<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The pool is beside open ground. The multipurpose court and garden areas are empty fields, shown as one flat surface.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
 <p><b>Solar position:</b> 18.6488069° N, 73.7281116° E, from the original map link. The approximate <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA equations</a> use local IST and 2026 dates. The 10 m reference gives theoretical shadow length on level ground. The 3D scene models direct sun and sky fill. Very long shadows can extend beyond the scene.</p>
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
 </details>
+<p class="note">The compound wall follows the full plot perimeter at 1.50 m above grade. The model uses the section’s 0.70 m stone base (450 mm thick) and 0.80 m upper masonry zone (230 mm thick), with a simplified PCC coping profile. Gate openings are not modeled.</p>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -75,7 +140,9 @@ const trace = points => points.map(([x,y]) => [easting(x),southing(y)]);
 
 // Scale and north bearing were read from the dimensioned layout scan.
 const planScale=Math.hypot(862-52,62-106)/86.01;
-const planHeading=35*rad;
+const brochureRotation=35;
+const rotationPivot=[20,28];
+const planHeading=brochureRotation*rad;
 function planPoint([x,y]){
   const dx=(x-675)/planScale,dy=(y-650)/planScale;
   return [20+dx*Math.cos(planHeading)-dy*Math.sin(planHeading),
@@ -86,6 +153,36 @@ const west=fromPlan([[147,231],[170,200],[220,200],[220,234],[253,234],[253,200]
 const north=fromPlan([[503,206],[535,206],[536,188],[597,188],[600,172],[691,172],[691,158],[756,158],[756,178],[773,179],[774,231],[716,228],[715,255],[729,255],[729,282],[757,286],[755,344],[745,344],[745,376],[727,376],[727,383],[754,383],[754,460],[724,460],[724,480],[660,477],[660,445],[607,444],[607,469],[550,472],[549,441],[515,441],[515,399],[569,398],[570,376],[613,375],[611,293],[575,291],[575,258],[503,259]]);
 const wingC=fromPlan([[124,730],[176,735],[190,752],[244,750],[249,732],[319,733],[306,772],[283,812],[267,849],[242,866],[120,871]]);
 const site=fromPlan([[52,106],[862,62],[778,797],[776,822],[759,850],[728,880],[653,917],[24,900]]);
+function compoundWall(){
+  // Offset each tier to either side of the traced boundary. Shared miter
+  // vertices close the corners, including the bends on the south-east side.
+  const normals=site.map(([x,z],i)=>{
+    const next=site[(i+1)%site.length];
+    const dx=next[0]-x,dz=next[1]-z,length=Math.hypot(dx,dz);
+    return [-dz/length,dx/length];
+  });
+  function offsetRing(distance){
+    return site.map(([x,z],i)=>{
+      const [ax,az]=normals[(i+site.length-1)%site.length];
+      const [bx,bz]=normals[i];
+      const factor=distance/(1+ax*bx+az*bz);
+      return [x+factor*(ax+bx),z+factor*(az+bz)];
+    });
+  }
+  const tiers=[
+    {base:0,top:.70,width:.45,color:"#777268"},
+    {base:.70,top:1.46,width:.23,color:"#95847a"},
+    {base:1.46,top:1.50,width:.29,color:"#a49b90"}
+  ];
+  return tiers.flatMap(tier=>{
+    const inner=offsetRing(tier.width/2),outer=offsetRing(-tier.width/2);
+    return site.map((_,i)=>{
+      const next=(i+1)%site.length;
+      return {...tier,outline:[inner[i],inner[next],outer[next],outer[i]],compound:true};
+    });
+  });
+}
+const perimeterWall=compoundWall();
 const pool=fromPlan([[590,624],[756,625],[756,683],[590,680]]);
 const courtOutline=fromPlan([[370,470],[710,480],[786,556],[789,590],[540,589],[535,901],[253,901],[306,772],[341,653]]);
 const openSpace=fromPlan([[541,591],[800,602],[773,824],[749,859],[704,893],[654,914],[534,911]]);
@@ -136,7 +233,297 @@ function daylight(day){
 const day = () => Number(byId("date").value);
 const minutes = () => Number(byId("time").value);
 const setting = id => Math.min(Number(byId(id).max),Math.max(0,Number(byId(id).value)||0));
+const siteRotation=()=>setting("siteRotation");
+const rotationDelta=()=>(siteRotation()-brochureRotation)*rad;
+function rotatePoint([x,z],angle=rotationDelta()){
+  const [px,pz]=rotationPivot,dx=x-px,dz=z-pz;
+  return [px+dx*Math.cos(angle)-dz*Math.sin(angle),pz+dx*Math.sin(angle)+dz*Math.cos(angle)];
+}
+function sunInSite(sun){
+  const angle=-rotationDelta();
+  return {...sun,
+    east:sun.east*Math.cos(angle)-sun.south*Math.sin(angle),
+    south:sun.east*Math.sin(angle)+sun.south*Math.cos(angle)};
+}
+function updateRotation(){
+  const angle=siteRotation();
+  byId("siteRotationValue").textContent=angle+"° clockwise";
+  for(const button of document.querySelectorAll("[data-rotation]")){
+    button.setAttribute("aria-pressed",String(Number(button.dataset.rotation)===angle));
+  }
+  viewer?.reorient();
+  update();
+}
+byId("siteRotation").oninput=updateRotation;
+byId("rotationPresets").onclick=event=>{
+  const button=event.target.closest("[data-rotation]");
+  if(!button)return;
+  byId("siteRotation").value=button.dataset.rotation;
+  updateRotation();
+};
 let viewer, ends = daylight(day()), timer = null, playbackStarted = false;
+
+const stpInputs=[
+  ["stpSetback","Requested south setback",0,60,15,1],
+  ["stpWidth","Parcel width E–W",55,160,90,1],
+  ["stpDepth","Parcel depth N–S",50,115,70,1],
+  ["stpBasin","Open basin height",0,6,3.5,.5],
+  ["stpUtility","Utility height",0,18,10,.5]
+];
+for(const [id,name,min,max,value,step] of stpInputs){
+  byId("stpSliders").insertAdjacentHTML("beforeend",
+    '<label for="'+id+'">'+name+' · est. <output id="'+id+'Value" for="'+id+'">'+value+' m</output><input class="slider" id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+value+'" step="'+step+'"></label>');
+}
+const stpLabel="Proposed STP (20 MLD · Est.)";
+const stpParcelColor="#d9ebe6";
+const stpOutlineColor="#286f77";
+const aryabanSouth=Math.max(...site.map(([,z])=>z));
+const southCenter=centerOf(site)[0];
+const clubhouseOutline=rect(22,40,17,6);
+const stpPresets={typical:[3.5,10],conservative:[4.5,12],tall:[6,16]};
+const metres=n=>n.toFixed(1)+" m";
+function clippedRoadSouth(xMin,xMax){
+  // Intersect road edges with the parcel's east/west limits, including vertices within the span.
+  const zValues=[];
+  for(const {outline} of roads){
+    outline.forEach(([x,z],i)=>{
+      if(x>=xMin&&x<=xMax)zValues.push(z);
+      const [bx,bz]=outline[(i+1)%outline.length];
+      for(const edge of [xMin,xMax]){
+        if((x<edge&&bx>edge)||(bx<edge&&x>edge))zValues.push(z+(bz-z)*(edge-x)/(bx-x));
+      }
+    });
+  }
+  return zValues.length?Math.max(...zValues):aryabanSouth;
+}
+function buildStp(){
+  const width=setting("stpWidth"),depth=setting("stpDepth"),requested=setting("stpSetback");
+  const left=southCenter-width/2,right=southCenter+width/2;
+  const start=Math.max(aryabanSouth+requested,clippedRoadSouth(left,right)+.5);
+  const utilityDepth=11;
+  const utilityZ=byId("stpPosition").value==="south"?start+depth-2-utilityDepth/2:start+2+utilityDepth/2;
+  const basinZ=start+depth/2, basinDepth=depth-30;
+  const make=(x,z,w,d,top,color)=>({outline:rect(x,z,w,d),base:0,top,color,stp:true,box:[x-w/2,x+w/2,z-d/2,z+d/2]});
+  const utility=make(southCenter,utilityZ,Math.min(24,width*.4),utilityDepth,setting("stpUtility"),"#818c90");
+  const basins=[-1,1].map(side=>make(southCenter+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"));
+  return {start,requested,utility,basins,parts:[...basins,utility],parcel:rect(southCenter,start+depth/2,width,depth),end:start+depth};
+}
+function outlineSamples(outline,closed=true){
+  return outline.flatMap(([x,z],i)=>{
+    if(!closed&&i===outline.length-1)return [[x,z]];
+    const [bx,bz]=outline[(i+1)%outline.length];
+    const count=Math.max(1,Math.ceil(Math.hypot(bx-x,bz-z)/1.5));
+    return Array.from({length:count},(_,j)=>[x+(bx-x)*j/count,z+(bz-z)*j/count]);
+  });
+}
+function inside([x,z],outline){
+  let result=false;
+  outline.forEach(([ax,az],i)=>{
+    const [bx,bz]=outline[(i+1)%outline.length];
+    if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)result=!result;
+  });
+  return result;
+}
+function surfaceSamples(outline){
+  const result=outlineSamples(outline);
+  const xs=outline.map(p=>p[0]),zs=outline.map(p=>p[1]);
+  for(let x=Math.min(...xs)+1;x<Math.max(...xs);x+=3){
+    for(let z=Math.min(...zs)+1;z<Math.max(...zs);z+=3){
+      if(inside([x,z],outline))result.push([x,z]);
+    }
+  }
+  return result;
+}
+const stpReceivers={wall:outlineSamples(site),southWall:outlineSamples(site.slice(2),false),court:surfaceSamples(courtOutline),pool:surfaceSamples(pool),field:surfaceSamples(openSpace),
+  a:outlineSamples(north),c:outlineSamples(wingC),aRoof:surfaceSamples(north),bRoof:surfaceSamples(west),club:surfaceSamples(clubhouseOutline)};
+function shadowHeightAt([x,z],sun,part){
+  if(part.top<=0)return 0;
+  const [left,right,front,back]=part.box;
+  let near=0,far=Infinity;
+  for(const [position,direction,min,max] of [[x,sun.east,left,right],[z,sun.south,front,back]]){
+    if(Math.abs(direction)<1e-9){
+      if(position<min||position>max)return 0;
+      continue;
+    }
+    const t1=(min-position)/direction,t2=(max-position)/direction;
+    near=Math.max(near,Math.min(t1,t2));
+    far=Math.min(far,Math.max(t1,t2));
+    if(near>far)return 0;
+  }
+  return Math.max(0,part.top-sun.up*near);
+}
+function maxShadowHeight(samples,sun,parts){
+  let maximum=0;
+  for(const point of samples)for(const part of parts)maximum=Math.max(maximum,shadowHeightAt(point,sun,part));
+  return maximum;
+}
+function refreshStp(worldSun){
+  const sun=sunInSite(worldSun);
+  for(const [id] of stpInputs)byId(id+"Value").textContent=Number(byId(id).value)+" m";
+  const stp=buildStp(),active=byId("stpOn").checked,lit=sun.up>0;
+  const metrics=byId("stpMetrics"),checks=byId("stpChecks");
+  if(!active||!lit){
+    byId("stpSummary").textContent=active?"Sun below the geometric horizon. No direct STP shadow.":"Proposed STP is off.";
+    metrics.innerHTML="";checks.innerHTML="";
+    return;
+  }
+  const reach=stp.utility.top*Math.max(0,worldSun.south)/worldSun.up;
+  const siteReach=stp.utility.top*Math.max(0,sun.south)/sun.up;
+  const actualGap=stp.utility.box[2]-aryabanSouth;
+  const gap=actualGap-siteReach;
+  const wall=maxShadowHeight(stpReceivers.wall,sun,stp.parts);
+  const southWall=maxShadowHeight(stpReceivers.southWall,sun,stp.parts);
+  const a=maxShadowHeight(stpReceivers.a,sun,stp.parts),c=setting("wingC")>0?maxShadowHeight(stpReceivers.c,sun,stp.parts):0;
+  const hitGround=maxShadowHeight(stpReceivers.court,sun,stp.parts)>setting("court")||
+    maxShadowHeight(stpReceivers.pool,sun,stp.parts)>setting("poolLevel")||
+    maxShadowHeight(stpReceivers.field,sun,stp.parts)>0||
+    (byId("clubScenario").checked&&maxShadowHeight(stpReceivers.club,sun,stp.parts)>0);
+  const aRoof=setting("podium")+17*setting("northFloor"),bRoof=setting("podium")+17*setting("westFloor");
+  const highest=Math.max(...stp.parts.map(part=>part.top));
+  const roofHit=highest>Math.min(aRoof,bRoof)&&(maxShadowHeight(stpReceivers.aRoof,sun,stp.parts)>aRoof||maxShadowHeight(stpReceivers.bRoof,sun,stp.parts)>bRoof);
+  byId("stpSummary").textContent="Provisional placement · "+metres(stp.start-aryabanSouth)+" parcel setback in the model."+
+    (stp.start-aryabanSouth>stp.requested+.01?" Shifted south to clear the DP road.":"");
+  metrics.innerHTML=[
+    ["Utility reach toward true north",metres(reach)],["Utility face distance",metres(actualGap)],
+    ["Gap remaining along site axis",gap>=0?metres(gap):metres(-gap)+" past reference"],
+    ["South wall reached",southWall>0?metres(Math.min(1.5,southWall))+" of 1.5 m":"No"],
+    ["Wing A / Wing C face reached",metres(Math.min(a,aRoof))+" / "+metres(Math.min(c,setting("wingC")))]
+  ].map(([key,value])=>"<dt>"+key+"</dt><dd>"+value+"</dd>").join("");
+  const status=(hit,label,description)=>'<li class="'+(hit?"hit":"clear")+'"><strong>'+(hit?"⚠ ":"✓ ")+label+'</strong> · '+description+'</li>';
+  checks.innerHTML=status(wall>0,"Plot boundary",wall>0?"STP shadow reaches the modeled boundary.":"STP shadow misses the modeled boundary.")+
+    status(hitGround,"Courtyard / pool / open field"+(byId("clubScenario").checked?" / clubhouse":""),hitGround?"Some sampled points receive STP shade.":"No sampled points receive STP shade.")+
+    status(a>0||c>0,"Wing A / C lower levels",a>0||c>0?"STP shade reaches part of a sampled face.":"No sampled face receives STP shade.")+
+    status(roofHit,"A / B terrace solar",highest<=Math.min(aRoof,bRoof)?metres(highest)+" STP structures are below the "+metres(Math.min(aRoof,bRoof))+" lower terrace. Direct shadows descend from the caster.":roofHit?"A sampled terrace point receives STP shade.":"No sampled terrace points receive STP shade.");
+}
+for(const [id] of stpInputs)byId(id).oninput=()=>{viewer?.rebuild();update();};
+for(const id of ["stpOn","stpPosition","clubScenario"])byId(id).onchange=()=>{viewer?.rebuild();update();};
+byId("stpPresets").onclick=event=>{
+  const button=event.target.closest("[data-stp]");
+  if(!button)return;
+  const values=stpPresets[button.dataset.stp];
+  byId("stpOn").checked=Boolean(values);
+  if(values){[byId("stpBasin").value,byId("stpUtility").value]=values;}
+  viewer?.rebuild();update();
+};
+
+const [roadStart,roadEnd,outerEnd,outerStart]=eastRoad;
+const roadRun=Math.hypot(roadEnd[0]-roadStart[0],roadEnd[1]-roadStart[1]);
+const along=[(roadEnd[0]-roadStart[0])/roadRun,(roadEnd[1]-roadStart[1])/roadRun];
+const across=[along[1],-along[0]];
+const station=([x,z])=>(x-roadStart[0])*along[0]+(z-roadStart[1])*along[1];
+const frontage=site.slice(1,7).map(station);
+const frontageMiddle=(Math.max(...frontage)+Math.min(...frontage))/2;
+const fullBoxSide=Math.ceil((Math.max(...frontage)-Math.min(...frontage))*10)/10;
+const eastInputs=[
+  ["eastSetback","Front setback beyond road",0,15,0,1],
+  ["eastSide","Square side",20,Math.ceil(fullBoxSide+40),fullBoxSide,.1],
+  ["eastHeight","Manual box height",0,75,58.3,.1]
+];
+for(const [id,name,min,max,value,step] of eastInputs){
+  byId("eastSliders").insertAdjacentHTML("beforeend",
+    '<label for="'+id+'">'+name+' · est. <output id="'+id+'Value" for="'+id+'">'+value+' m</output><input class="slider" id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+value+'" step="'+step+'"></label>');
+}
+const eastColor="#bd8747";
+const eastShadowColor="#9a6b35";
+function eastBox(){
+  const size=setting("eastSide"),setback=setting("eastSetback");
+  const terrace=setting("podium")+17*setting("northFloor");
+  const roof=byId("eastRoof").checked?Math.max(setting("parapet"),setting("headroom"),setting("tank")):0;
+  const top=byId("eastMatch").checked?terrace+roof:setting("eastHeight");
+  const first=frontageMiddle-size/2,last=frontageMiddle+size/2;
+  const world=(s,d)=>[outerStart[0]+along[0]*s+across[0]*d,outerStart[1]+along[1]*s+across[1]*d];
+  return {outline:[world(first,setback),world(last,setback),world(last,setback+size),world(first,setback+size)],
+    box:[first,last,setback,setback+size],top,base:0,color:eastColor,east:true,gap:18+setback,size};
+}
+function eastLabel(box){return "East Box ("+metres(box.top)+" · Est.)";}
+function westCheck(height,gap,sun){
+  if(sun.up<=0||sun.east<=0)return {reach:0,hit:0};
+  return {reach:height*sun.east/sun.up,hit:Math.max(0,height-gap*sun.up/sun.east)};
+}
+function eastShadowHeightAt(point,sun,box){
+  const dx=point[0]-outerStart[0],dz=point[1]-outerStart[1];
+  const localPoint=[dx*along[0]+dz*along[1],dx*across[0]+dz*across[1]];
+  const localSun={up:sun.up,east:sun.east*along[0]+sun.south*along[1],
+    south:sun.east*across[0]+sun.south*across[1]};
+  return shadowHeightAt(localPoint,localSun,box);
+}
+let eastClearCache={};
+function clearingTime(box){
+  const key=[day(),box.top,box.gap,box.size,siteRotation()].join("/");
+  if(eastClearCache.key===key)return eastClearCache.value;
+  let last=-1;
+  for(let time=ends[0];time<=ends[1];time++){
+    if(westCheck(box.top,box.gap,solar(day(),time)).reach>box.gap)last=time;
+  }
+  const hitsBoundary=worldSun=>{
+    const localSun=sunInSite(worldSun);
+    return eastReceivers.boundary.some(p=>eastShadowHeightAt(p,localSun,box)>0);
+  };
+  let actualLast=-1;
+  for(let time=ends[1];time>=ends[0];time-=5){
+    if(!hitsBoundary(solar(day(),time)))continue;
+    actualLast=time;
+    for(let minute=time+1;minute<Math.min(time+5,ends[1]+1);minute++){
+      if(hitsBoundary(solar(day(),minute)))actualLast=minute;
+    }
+    break;
+  }
+  const value={dueWest:last<0?"No crossing":timeText(last+1)+" IST",
+    plot:actualLast<0?"No crossing":timeText(actualLast+1)+" IST"};
+  eastClearCache={key,value};
+  return value;
+}
+const eastReceivers={boundary:outlineSamples(site.slice(1,7),false),faces:outlineSamples(north)};
+function refreshEast(sun){
+  const box=eastBox(),active=byId("eastOn").checked;
+  for(const [id] of eastInputs)byId(id+"Value").textContent=metres(id==="eastHeight"?box.top:setting(id));
+  byId("eastHeight").disabled=byId("eastMatch").checked;
+  byId("eastRoof").disabled=!byId("eastMatch").checked;
+  const summary=byId("eastSummary"),metrics=byId("eastMetrics"),result=byId("eastResult");
+  if(!active){summary.textContent="Hypothetical east box is off.";metrics.innerHTML="";result.textContent="";return;}
+  const check=westCheck(box.top,box.gap,sun);
+  const localSun=sunInSite(sun);
+  const face=sun.up>0?Math.max(0,...eastReceivers.faces.map(p=>eastShadowHeightAt(p,localSun,box))):0;
+  const boundary=sun.up>0?Math.max(0,...eastReceivers.boundary.map(p=>eastShadowHeightAt(p,localSun,box))):0;
+  summary.textContent=metres(box.top)+" high · "+metres(box.size)+" square · "+(box.size>=fullBoxSide?"full frontage or wider":"partial frontage")+" · provisional.";
+  const faceTop=setting("podium")+17*setting("northFloor");
+  const clears=clearingTime(box);
+  metrics.innerHTML=[["Road + front setback",metres(box.gap)],["Due-west shadow reach",metres(check.reach)],
+    ["Height at nominal gap",check.hit?metres(check.hit):"Clear"],["Wing A face reached",face?metres(Math.min(faceTop,face)):"Clear"],
+    ["Due-west reference clears",clears.dueWest],["Approx. east boundary clears",clears.plot]].map(([key,value])=>"<dt>"+key+"</dt><dd>"+value+"</dd>").join("");
+  result.className="note "+(boundary>0?"hit":"clear");
+  result.textContent=sun.up<=0?"Sun below the horizon. No direct shadow.":boundary>0
+    ?"⚠ The rotated box casts shadow onto a sampled point of the east boundary."
+    :"✓ No sampled point on the east boundary receives shadow from the rotated box.";
+}
+for(const [id] of eastInputs)byId(id).oninput=()=>{viewer?.rebuild();update();};
+for(const id of ["eastOn","eastMatch","eastRoof"])byId(id).onchange=()=>{
+  if(id==="eastMatch"&&!byId(id).checked){
+    const roof=byId("eastRoof").checked?Math.max(setting("parapet"),setting("headroom"),setting("tank")):0;
+    byId("eastHeight").value=Math.min(75,setting("podium")+17*setting("northFloor")+roof);
+  }
+  viewer?.rebuild();update();
+};
+byId("eastPresets").onclick=event=>{
+  const button=event.target.closest("[data-east]");
+  if(!button)return;
+  byId("eastOn").checked=button.dataset.east!=="off";
+  if(byId("eastOn").checked){
+    byId("eastSetback").value=button.dataset.east;
+    byId("eastSide").value=fullBoxSide;
+  }
+  viewer?.rebuild();update();
+};
+byId("eastReference").innerHTML=[540,630,660,690,720].map(t=>{
+  const check=westCheck(58.3,18,solar(355,t));
+  return "<tr><td>"+timeText(t)+"</td><td>"+metres(check.reach)+"</td><td>"+(check.hit?metres(check.hit):"Clear")+"</td></tr>";
+}).join("");
+
+byId("stpReference").innerHTML=[540,630,750,870,960].map(t=>{
+  const s=solar(355,t),factor=Math.hypot(s.east,s.south)/s.up;
+  return "<tr><td>"+timeText(t)+"</td><td>"+s.elevation.toFixed(1)+"°</td><td>"+metres(10*factor)+"</td><td>"+metres(12*factor)+"</td></tr>";
+}).join("");
+
 function update(dateChanged=false){
   if(dateChanged)ends=daylight(day());
   const time=minutes(), sun=solar(day(),time);
@@ -151,6 +538,8 @@ function update(dateChanged=false){
   const northShift=(podium-6)*winterSun.south/winterSun.up;
   byId("podiumEffect").textContent="Terrace heights: "+(podium+17*setting("westFloor")).toFixed(1)+" m (Wing B) and "+(podium+17*setting("northFloor")).toFixed(1)+" m (Wing A). At 12:30 IST on 21 Dec, the terrace shadow tip shifts "+Math.abs(northShift).toFixed(1)+" m "+(northShift<0?"south":"north")+" versus a 6 m podium.";
   for(const button of document.querySelectorAll("[data-day]"))button.setAttribute("aria-pressed",String(Number(button.dataset.day)===day()));
+  refreshStp(sun);
+  refreshEast(sun);
   viewer?.update(sun,dateChanged);
 }
 function setPlaying(playing){
@@ -201,6 +590,10 @@ update();
 function masses(){
   const podium=setting("podium"), westTop=podium+17*setting("westFloor"), northTop=podium+17*setting("northFloor");
   return [
+    ...perimeterWall,
+    ...(byId("eastOn").checked?[eastBox()]:[]),
+    ...(byId("stpOn").checked?buildStp().parts:[]),
+    ...(byId("clubScenario").checked?[{outline:clubhouseOutline,base:0,top:5,color:"#adb2a8",clubhouse:true}]:[]),
     {outline:west,base:podium,top:westTop,color:"#ddd0b9",wing:true},
     {outline:north,base:podium,top:northTop,color:"#e7d8be",wing:true},
     {outline:rect(-31,1,6,6),base:westTop,top:westTop+setting("headroom"),color:"#c1b4a1"},
@@ -225,11 +618,11 @@ function create3D(T,OrbitControls,canvas,context){
   host.prepend(renderer.domElement);
   const scene=new T.Scene();
   scene.background=new T.Color("#dcece9");
-  const camera=new T.PerspectiveCamera(48,1,.15,700);
+  const camera=new T.PerspectiveCamera(48,1,.15,950);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.maxPolarAngle=Math.PI*.495;
   controls.minDistance=3;
-  controls.maxDistance=310;
+  controls.maxDistance=650;
   const fill=new T.HemisphereLight("#edfaff","#8d826f",1.45);
   scene.add(fill);
   const sunLight=new T.DirectionalLight("#fff3d8",2.5);
@@ -287,17 +680,17 @@ function create3D(T,OrbitControls,canvas,context){
     canvas.width=256;canvas.height=64;
     const ctx=canvas.getContext("2d");
     ctx.fillStyle="#17392f";ctx.fillRect(0,0,256,64);
-    ctx.fillStyle="#fff";ctx.font="600 32px system-ui";ctx.textAlign="center";
+    ctx.fillStyle="#fff";ctx.font=(text.length>20?"600 19px":"600 28px")+" system-ui";ctx.textAlign="center";
     ctx.fillText(text,128,43);
     const texture=new T.CanvasTexture(canvas);
     texture.colorSpace=T.SRGBColorSpace;
     const sprite=new T.Sprite(new T.SpriteMaterial({map:texture}));
-    sprite.position.set(x,y,z);sprite.scale.set(18,4.5,1);group.add(sprite);
+    sprite.position.set(x,y,z);const labelWidth=text.length>20?31:18;sprite.scale.set(labelWidth,labelWidth/4,1);group.add(sprite);
   }
   function rebuild(){
     clear(group);
     const podium=setting("podium"), courtyard=setting("court"), water=setting("poolLevel");
-    surface(rect(0,0,290,295),0,"#aab9a0");
+    surface(rect(50,70,550,465),0,"#aab9a0");
     for(const road of roads){
       surface(road.outline,.04,"#a79b8c");
       const [x,z]=centerOf(road.outline);
@@ -320,8 +713,41 @@ function create3D(T,OrbitControls,canvas,context){
     if(water>0)slab(pool,0,water,"#b6c5bd");
     surface(pool,water+.07,"#57aab4");
     surface(rampOutline,.08,"#999386");
+    if(byId("stpOn").checked){
+      const stp=buildStp();
+      surface(stp.parcel,.02,stpParcelColor);
+      const toVector=([x,z])=>new T.Vector3(x,.13,z);
+      const paths=[[...stp.parcel,stp.parcel[0]],[[southCenter,aryabanSouth],[southCenter,stp.start]]];
+      for(const path of paths){
+        const geometry=new T.BufferGeometry().setFromPoints(path.map(toVector));
+        const line=new T.Line(geometry,new T.LineDashedMaterial({color:stpOutlineColor,dashSize:2,gapSize:1.2}));
+        line.computeLineDistances();
+        group.add(line);
+      }
+      label(stpLabel,southCenter,Math.max(...stp.parts.map(part=>part.top))+4,centerOf(stp.parcel)[1]);
+    }
+    if(byId("clubScenario").checked)label("Clubhouse",22,7,40);
     for(const m of masses()){
-      slab(m.outline,m.base,m.top,m.color);
+      const mesh=slab(m.outline,m.base,m.top,m.color);
+      if(m.east){
+        const [x,z]=centerOf(m.outline);
+        label(eastLabel(m),x,m.top+4,z);
+        if(mesh){
+          mesh.material.transparent=true;
+          mesh.material.opacity=.42;
+          mesh.material.depthWrite=false;
+          group.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry),new T.LineBasicMaterial({color:eastShadowColor})));
+        }
+        const outline=[...m.outline,m.outline[0]].map(([x,z])=>new T.Vector3(x,.12,z));
+        const line=new T.Line(new T.BufferGeometry().setFromPoints(outline),new T.LineDashedMaterial({color:eastShadowColor,dashSize:2,gapSize:1}));
+        line.computeLineDistances();
+        group.add(line);
+      }
+      if(m.stp&&m.color==="#246e79"){
+        // Water surface inset leaves the raised concrete rim visible.
+        const [left,right,front,back]=m.box;
+        surface(rect((left+right)/2,(front+back)/2,right-left-1.6,back-front-1.6),m.top+.015,"#5daab4");
+      }
       if(!m.wing)continue;
       m.outline.forEach((a,i)=>wall(a,m.outline[(i+1)%m.outline.length],m.top,setting("parapet"),"#978d7e"));
       const floorHeight=(m.top-m.base)/17;
@@ -351,9 +777,25 @@ function create3D(T,OrbitControls,canvas,context){
     label("20 m",-50,2.5,scaleZ+5);
     const top=Math.max(65,...masses().map(m=>m.top+2));
     shadowBounds=[];
-    for(const x of [-106,106])for(const z of [-106,106])for(const y of [0,top])shadowBounds.push(new T.Vector3(x,y,z));
+    const farSouth=byId("stpOn").checked?Math.max(106,buildStp().end+5):106;
+    const east=byId("eastOn").checked?eastBox().outline:[];
+    const farEast=Math.max(106,...east.map(([x])=>x+5));
+    const farNorth=Math.min(-106,...east.map(([,z])=>z-5));
+    const boxSouth=Math.max(farSouth,...east.map(([,z])=>z+5));
+    for(const x of [-106,farEast])for(const z of [farNorth,boxSouth])for(const y of [0,top])shadowBounds.push(new T.Vector3(x,y,z));
+    applySiteRotation();
     renderer.shadowMap.needsUpdate=true;
     draw();
+  }
+  function applySiteRotation(){
+    const [x,z]=rotatePoint([0,0]);
+    group.rotation.y=-rotationDelta();
+    group.position.set(x,0,z);
+    group.updateMatrixWorld(true);
+  }
+  function reorient(){
+    applySiteRotation();
+    if(["pool","roof"].includes(byId("camera").value))chooseCamera();
   }
   function draw(){
     renderer.render(scene,camera);
@@ -371,20 +813,26 @@ function create3D(T,OrbitControls,canvas,context){
     const selected=byId("camera").value;
     const courtyard=setting("court"), roof=setting("podium")+17*setting("northFloor");
     controls.enableRotate=selected!=="plan";
-    if(selected==="plan"){camera.position.set(0,220,.01);controls.target.set(0,0,0);}
+    const stp=byId("stpOn").checked?buildStp():null;
+    const east=byId("eastOn").checked?eastBox().outline:[];
+    const focusZ=stp?Math.max(0,(stp.end-82)/2):0;
+    const farEast=Math.max(83,...east.map(([x])=>x));
+    const focusX=(farEast-83)/2;
+    const mapHeight=Math.max(220,(farEast+93)/(Math.max(.65,camera.aspect)*.82),stp?stp.end+100:0);
+    if(selected==="plan"){camera.position.set(focusX,mapHeight,focusZ+.01);controls.target.set(focusX,0,focusZ);}
     else if(selected==="pool"){
-      const [x,z]=planPoint([768,685]);
-      const [targetX,targetZ]=planPoint([474,480]);
+      const [x,z]=rotatePoint(planPoint([768,685]));
+      const [targetX,targetZ]=rotatePoint(planPoint([474,480]));
       camera.position.set(x,setting("poolLevel")+1.7,z);
       controls.target.set(targetX,courtyard+3,targetZ);
     }
     else if(selected==="roof"){
-      const [x,z]=planPoint([680,355]);
-      const [targetX,targetZ]=planPoint([480,650]);
+      const [x,z]=rotatePoint(planPoint([680,355]));
+      const [targetX,targetZ]=rotatePoint(planPoint([480,650]));
       camera.position.set(x,roof+2.2,z);
       controls.target.set(targetX,roof-1,targetZ);
     }
-    else {camera.position.set(94,110,120);controls.target.set(0,18,0);}
+    else {camera.position.set(94+focusX,east.length||stp?160:110,(east.length||stp?205:120)+focusZ);controls.target.set(focusX,18,focusZ);}
     controls.update();draw();
   }
   function sunPath(){
@@ -415,7 +863,7 @@ function create3D(T,OrbitControls,canvas,context){
       sunLight.target.updateMatrixWorld();
       const c=sunLight.shadow.camera;
       c.position.copy(sunLight.position);c.lookAt(origin);c.updateMatrixWorld();
-      const bounds=new T.Box3().setFromPoints(shadowBounds.map(point=>point.clone().applyMatrix4(c.matrixWorldInverse)));
+      const bounds=new T.Box3().setFromPoints(shadowBounds.map(point=>point.clone().applyMatrix4(group.matrixWorld).applyMatrix4(c.matrixWorldInverse)));
       c.left=bounds.min.x-3;c.right=bounds.max.x+3;c.bottom=bounds.min.y-3;c.top=bounds.max.y+3;
       c.near=Math.max(.2,-bounds.max.z-5);c.far=-bounds.min.z+5;
       c.updateProjectionMatrix();
@@ -427,7 +875,7 @@ function create3D(T,OrbitControls,canvas,context){
   rebuild();chooseCamera();resize();
   new ResizeObserver(resize).observe(host);
   byId("mode").textContent="3D · drag to orbit · pinch to zoom";
-  return {rebuild,camera:chooseCamera,update};
+  return {rebuild,camera:chooseCamera,update,reorient};
 }
 function createFallback(reason){
   const host=byId("viewport"), canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
@@ -437,53 +885,113 @@ function createFallback(reason){
   byId("viewerStatus").textContent=reason+" The preview shows approximate shadows on level ground.";
   byId("camera").value="plan";
   byId("camera").disabled=true;
-  let sun=solar(day(),minutes());
+  let worldSun=solar(day(),minutes());
   function draw(){
     const w=host.clientWidth,h=host.clientHeight,ratio=Math.min(devicePixelRatio,1.5);
     canvas.width=w*ratio;canvas.height=h*ratio;
-    ctx.setTransform(ratio,0,0,ratio,w*ratio/2,h*ratio/2);
-    const k=Math.min(w,h)/205;
-    ctx.scale(k,k);
+    const stp=byId("stpOn").checked?buildStp():null;
+    const east=byId("eastOn").checked?eastBox():null;
+    const sun=sunInSite(worldSun);
+    const visible=[...site,...roads.flatMap(road=>road.outline),...existingNorth,...(stp?.parcel??[]),...(east?.outline??[])].map(point=>rotatePoint(point));
+    const minX=Math.min(...visible.map(([x])=>x))-9,maxX=Math.max(...visible.map(([x])=>x))+9;
+    const minZ=Math.min(...visible.map(([,z])=>z))-7,maxZ=Math.max(...visible.map(([,z])=>z))+7;
+    const k=Math.min((w-22)/(maxX-minX),(h-76)/(maxZ-minZ));
+    const ox=(w-(maxX-minX)*k)/2-minX*k,oz=43-minZ*k;
+    const a=rotationDelta(),cos=Math.cos(a),sin=Math.sin(a);
+    const [tx,tz]=rotatePoint([0,0]);
+    ctx.setTransform(ratio*k*cos,ratio*k*sin,-ratio*k*sin,ratio*k*cos,ratio*(ox+k*tx),ratio*(oz+k*tz));
     function poly(outline,fill){
       ctx.beginPath();outline.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));
       ctx.closePath();ctx.fillStyle=fill;ctx.fill();
     }
-    poly(rect(0,0,400,400),"#dbe6d7");
+    poly(rect(50,60,550,465),"#dbe6d7");
     for(const road of roads)poly(road.outline,"#c2b19d");
     poly(site,"#eee2cf");poly(openSpace,"#bac7a2");poly(rampOutline,"#b6ac9f");poly(pool,"#79b9c2");
+    if(stp)poly(stp.parcel,stpParcelColor);
+    const sceneMasses=masses();
     if(sun.up>0){
-      for(const m of masses()){
-        const dx=-sun.east*m.top/sun.up, dz=-sun.south*m.top/sun.up;
+      for(const m of [...sceneMasses.filter(m=>!m.stp&&!m.east),...sceneMasses.filter(m=>m.stp&&!m.east)]){
+        const dx=-sun.east*m.top/sun.up,dz=-sun.south*m.top/sun.up;
         const moved=m.outline.map(([x,z])=>[x+dx,z+dz]);
-        poly(moved,"#879381");
-        m.outline.forEach((p,i)=>{const j=(i+1)%m.outline.length;poly([p,m.outline[j],moved[j],moved[i]],"#879381");});
+        const shade=m.stp?"#637c91":"#879381";
+        poly(moved,shade);
+        m.outline.forEach((p,i)=>{const j=(i+1)%m.outline.length;poly([p,m.outline[j],moved[j],moved[i]],shade);});
       }
     }
-    for(const m of masses())poly(m.outline,m.wing?"#285648":"#9ba7a0");
-    ctx.fillStyle="#17392f";
-    ctx.font="600 7px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    if(east&&east.top>0&&sun.up>0){
+      const dx=-sun.east*east.top/sun.up,dz=-sun.south*east.top/sun.up;
+      const projected=east.outline.map(([x,z])=>[x+dx,z+dz]);
+      const points=[...east.outline,...projected].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const chain=list=>{
+        const hull=[];
+        for(const p of list){
+          while(hull.length>1){
+            const a=hull.at(-2),b=hull.at(-1);
+            if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;
+            hull.pop();
+          }
+          hull.push(p);
+        }
+        return hull.slice(0,-1);
+      };
+      const hull=[...chain(points),...chain(points.slice().reverse())];
+      poly(hull,"#ba854955");
+      ctx.setLineDash([3,1.7]);ctx.lineWidth=1.1;ctx.strokeStyle=eastShadowColor;ctx.stroke();ctx.setLineDash([]);
+    }
+    for(const m of sceneMasses){
+      if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse?m.color:m.wing?"#285648":"#9ba7a0");
+    }
+    if(east){
+      poly(east.outline,"#ddb88098");
+      ctx.setLineDash([3,1.7]);ctx.lineWidth=1.15;ctx.strokeStyle=eastShadowColor;ctx.stroke();ctx.setLineDash([]);
+    }
+    if(stp){
+      ctx.setLineDash([3,1.6]);ctx.lineWidth=1;ctx.strokeStyle=stpOutlineColor;
+      for(const points of [[...stp.parcel,stp.parcel[0]],[[southCenter,aryabanSouth],[southCenter,stp.start]]]){
+        ctx.beginPath();points.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.font="600 11px system-ui";
+    ctx.textBaseline="middle";
+    const placed=[[0,0,w,28],[w-69,0,w,71],[0,h-24,w,h]];
+    function overlaps(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
+    function tag(text,x,z,color="#17392f"){
+      const [rx,rz]=rotatePoint([x,z]);
+      const ax=ox+rx*k,ay=oz+rz*k,tw=ctx.measureText(text).width+10,th=17;
+      const bounds=(a,b)=>[Math.max(3,Math.min(w-tw-3,a)),Math.max(28,Math.min(h-th-25,b))];
+      const options=[[ax-tw/2,ay-th/2],[ax-tw/2,ay-24],[ax-tw/2,ay+9],[ax+7,ay-8],[ax-tw-7,ay-8]];
+      for(let y=31;y<h-44;y+=19)for(const x of [5,w-tw-5,(w-tw)/2])options.push([x,y]);
+      const box=options.map(p=>bounds(...p)).map(([x,y])=>[x,y,x+tw,y+th]).find(b=>!placed.some(t=>overlaps(b,t)));
+      if(!box)return;
+      placed.push(box);
+      const [bx,by,ex,ey]=box;
+      if(ax<bx||ax>ex||ay<by||ay>ey){
+        ctx.strokeStyle=color;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo((bx+ex)/2,(by+ey)/2);ctx.stroke();
+      }
+      ctx.fillStyle="#fbfdf4";ctx.fillRect(bx,by,tw,th);
+      ctx.fillStyle=color;ctx.fillText(text,bx+5,by+th/2);
+    }
+    if(east){const [x,z]=centerOf(east.outline);tag(eastLabel(east),x,z,eastShadowColor);}
+    if(stp){
+      const [x,z]=centerOf(stp.parcel);tag(stpLabel,x,z,stpOutlineColor);
+      tag("Setback "+metres(stp.start-aryabanSouth),southCenter,(aryabanSouth+stp.start)/2,stpOutlineColor);
+    }
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
-      ctx.strokeStyle="#f4f8f5";ctx.lineWidth=1.4;ctx.strokeText(item.name,item.x,item.z);ctx.fillText(item.name,item.x,item.z);
+      tag(item.name,item.x,item.z);
     }
-    for(const road of roads){
-      const [x,z]=centerOf(road.outline);
-      ctx.save();
-      ctx.translate(x,z);
-      const [a,b]=road.outline;
-      let angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
-      if(angle>Math.PI/2)angle-=Math.PI;
-      if(angle< -Math.PI/2)angle+=Math.PI;
-      ctx.rotate(angle);
-      ctx.fillText(road.name+" · 18 m",0,0);
-      ctx.restore();
-    }
-    ctx.strokeStyle="#17392f";ctx.lineWidth=.85;ctx.beginPath();
-    for(const x of [-60,-40]){ctx.moveTo(x,64);ctx.lineTo(x,68);}
-    ctx.moveTo(-60,66);ctx.lineTo(-40,66);ctx.stroke();ctx.fillText("20 m",-50,72);
+    if(byId("clubScenario").checked)tag("Clubhouse",22,40);
+    for(const road of roads){const [x,z]=centerOf(road.outline);tag(road.name+" · 18 m",x,z);}
+    ctx.strokeStyle="#17392f";ctx.lineWidth=1.3;ctx.beginPath();
+    const x1=14,x2=x1+k*20,y=h-17;
+    ctx.moveTo(x1,y);ctx.lineTo(x2,y);
+    for(const x of [x1,x2]){ctx.moveTo(x,y-3);ctx.lineTo(x,y+3);}
+    ctx.stroke();ctx.fillStyle="#17392f";ctx.fillText("20 m",x2+6,y);
   }
   new ResizeObserver(draw).observe(host);
-  return {rebuild:draw,camera:draw,update(s){sun=s;draw();}};
+  return {rebuild:draw,camera:draw,reorient(){},update(s){worldSun=s;draw();}};
 }
 function withTimeout(promise,ms){
   let timeout;
