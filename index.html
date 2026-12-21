@@ -52,7 +52,9 @@ body.viewer-expanded{overflow:hidden}
 #northNeedle{display:block;width:100%;height:100%;transform-origin:center}
 #mode{position:absolute;bottom:31px;left:8px;z-index:2;border-radius:7px;padding:4px 8px;min-width:44px;min-height:44px;background:#17392ff2;color:white;font-size:13px}
 #mode:disabled{opacity:.66;cursor:default}
-#fullscreenToggle{position:absolute;top:70px;right:8px;z-index:2;padding:5px 8px;min-height:44px;font-size:13px;background:#fafffa}
+#fullscreenToggle{position:absolute;top:70px;right:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#fafffa;color:#17392f}
+#fullscreenToggle .exit-icon,#viewerShell[data-expanded="true"] #fullscreenToggle .enter-icon{display:none}
+#viewerShell[data-expanded="true"] #fullscreenToggle .exit-icon{display:inline}
 #dragAction{position:absolute;top:118px;right:8px;z-index:2;padding:5px 8px;font-size:13px;background:#fafffa}
 #viewPlayback{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:8px;align-items:center;max-width:calc(100% - 78px);padding:4px 5px 4px 9px;border-radius:10px;background:#17392ff2;color:white}
 #viewPlayback strong,#viewPlayback small{display:block;white-space:nowrap;line-height:1.2}
@@ -101,7 +103,8 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <body><main>
 <header><h1>Aryaban 3D shadow study</h1><p class="note">Kiwale, Pune · estimated site geometry · all times IST</p></header>
 <section id="viewerShell" aria-label="Shadow simulation viewer">
-<div id="viewport" aria-label="Interactive shadow scene"><div id="viewPlayback" role="group" aria-label="Simulation time and playback"><div><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div><button id="viewPlay" type="button" aria-pressed="false">▶ Play day</button></div><output id="roofSun" hidden></output><button id="mode" type="button" disabled>Loading…</button><button id="compass" type="button" aria-label="Align true north up" disabled><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#a32327" font-size="13" font-weight="750">N</text><path d="M28 18 L35 32 L28 30 L21 32 Z" fill="#c83236"/><path d="M28 44 L21 32 L28 30 L35 32 Z" fill="#8c9993"/></svg></button><button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button>
+<div id="viewport" aria-label="Interactive shadow scene"><div id="viewPlayback" role="group" aria-label="Simulation time and playback"><div><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div><button id="viewPlay" type="button" aria-pressed="false">▶ Play day</button></div><output id="roofSun" hidden></output><button id="mode" type="button" disabled>Loading…</button><button id="compass" type="button" aria-label="Align true north up" disabled><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#a32327" font-size="13" font-weight="750">N</text><path d="M28 18 L35 32 L28 30 L21 32 Z" fill="#c83236"/><path d="M28 44 L21 32 L28 30 L35 32 Z" fill="#8c9993"/></svg></button>
+<button id="fullscreenToggle" type="button" aria-label="Enter full screen" title="Enter full screen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enter-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="exit-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></svg></button>
 <select id="dragAction" aria-label="Drag action" hidden><option value="move">Move view</option><option value="rotate">Rotate view</option></select>
 <div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
 <div class="viewerTimelines">
@@ -338,7 +341,7 @@ const solarCanopyHeight=20*.3048;
 const solarCanopies=[
   {name:"Pool",level:"poolLevel",bounds:[587,620,760,686]},
   {name:"Multi-use court",bounds:[549,802,681,895]},
-  {name:"Mandir parking",level:"court",bounds:[365,829,510,883]}
+  {name:"Mandir parking",level:"court",bounds:[404,802,549,895]}
 ];
 function solarCanopyMasses(){
   if(!byId("solarCanopiesOn").checked)return [];
@@ -936,8 +939,9 @@ function syncFullscreen(){
   const expanded=nativeFullscreen()||viewerShell.classList.contains("window-expanded");
   viewerShell.dataset.expanded=String(expanded);
   document.body.classList.toggle("viewer-expanded",expanded);
-  fullscreenButton.setAttribute("aria-pressed",String(expanded));
-  fullscreenButton.textContent=expanded?"Exit full screen":"Full screen";
+  const action=expanded?"Exit full screen":"Enter full screen";
+  fullscreenButton.setAttribute("aria-label",action);
+  fullscreenButton.title=action;
 }
 fullscreenButton.onclick=async()=>{
   if(nativeFullscreen()){
