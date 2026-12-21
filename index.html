@@ -23,6 +23,8 @@ button[aria-pressed=true]{background:#205d4c;color:white}button{cursor:pointer}
 #zoomTools output{background:#17392f;color:white;border-radius:7px;padding:6px 8px;font-size:13px;min-width:46px;text-align:center}
 #zoomTools button:disabled{opacity:.55}
 #amenitiesView{margin-bottom:8px}
+#pickFocus{margin-bottom:8px}
+#viewport.is-picking canvas{cursor:crosshair}
 .viewer-tools{flex-wrap:wrap}
 #compass{position:absolute;top:8px;right:8px;width:56px;height:56px;border:1px solid #9bb9ac;border-radius:50%;background:#fafffaf5;pointer-events:none;z-index:1}
 #northNeedle{display:block;width:100%;height:100%;transform-origin:center}
@@ -66,6 +68,8 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 </section>
 <div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="panView" type="checkbox"> Drag to pan</label></div>
 <button id="amenitiesView" type="button">Focus on mandir, garden, pool and court</button>
+<button id="pickFocus" type="button" aria-pressed="false" disabled>Pick zoom point</button>
+<p id="focusStatus" class="note" role="status" hidden></p>
 <div id="viewport" aria-label="Interactive shadow scene"><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div><div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
 <div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
@@ -128,7 +132,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <label class="check"><input type="checkbox" id="trees"> Show tree canopies</label>
 </details>
 <details><summary>Model assumptions and sources</summary>
-<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The pool is beside open ground. The multipurpose court and garden areas are empty fields, shown as one flat surface.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
+<p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
 <p><b>Solar position:</b> 18.6488069° N, 73.7281116° E, from the original map link. The approximate <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA equations</a> use local IST and 2026 dates. The 10 m reference gives theoretical shadow length on level ground. The 3D scene models direct sun and sky fill. Very long shadows can extend beyond the scene.</p>
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
 </details>
@@ -211,6 +215,16 @@ function poolPergola(){
 }
 const courtOutline=fromPlan([[370,470],[710,480],[786,556],[789,590],[540,589],[535,901],[253,901],[306,772],[341,653]]);
 const openSpace=fromPlan([[541,591],[800,602],[773,824],[749,859],[704,893],[654,914],[534,911]]);
+const garden=fromPlan([[574,695],[735,695],[722,799],[574,799]]);
+const court=fromPlan([[553,806],[677,806],[677,892],[553,892]]);
+const gardenColor="#80a568",courtColor="#486e8a",courtStripeColor="#edf2e7";
+const courtStripes=[
+  [[560,813],[670,813],[670,814.4],[560,814.4]],
+  [[560,883.6],[670,883.6],[670,885],[560,885]],
+  [[560,813],[561.4,813],[561.4,885],[560,885]],
+  [[668.6,813],[670,813],[670,885],[668.6,885]],
+  [[614.3,813],[615.7,813],[615.7,885],[614.3,885]]
+].map(fromPlan);
 const mandirHeight=25*.3048;
 const mandirPlanCenter=[546,772];
 function mandirOutline(width,rounded){
@@ -264,7 +278,7 @@ const eastRoad=strip(planPoint([869,24]),planPoint([763,1064]),18);
 const southRoad=strip(planPoint([809,922]),planPoint([-60,898]),18);
 const roads=[{outline:eastRoad,name:"East DP road"},{outline:southRoad,name:"South DP road"}];
 const centerOf=points=>points.reduce(([x,z],[px,pz])=>[x+px/points.length,z+pz/points.length],[0,0]);
-const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Open field",[653,785],"field"],["Pool",[672,648],"poolLevel"],["Mandir · 25 ft",mandirPlanCenter,"mandir"]].map(([name,point,level])=>{
+const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Garden",[655,744],"field"],["Multi-use court",[615,849],"field"],["Pool",[672,648],"poolLevel"],["Mandir · 25 ft",mandirPlanCenter,"mandir"]].map(([name,point,level])=>{
   const [x,z]=planPoint(point);
   return {name,x,z,level};
 });
@@ -492,7 +506,7 @@ function refreshStp(worldSun){
   ].map(([key,value])=>"<dt>"+key+"</dt><dd>"+value+"</dd>").join("");
   const status=(hit,label,description)=>'<li class="'+(hit?"hit":"clear")+'"><strong>'+(hit?"⚠ ":"✓ ")+label+'</strong> · '+description+'</li>';
   checks.innerHTML=status(wall>0,"Plot boundary",wall>0?"STP shadow reaches the modeled boundary.":"STP shadow misses the modeled boundary.")+
-    status(hitGround,"Courtyard / pool / open field"+(byId("clubScenario").checked?" / clubhouse":""),hitGround?"Some sampled points receive STP shade.":"No sampled points receive STP shade.")+
+    status(hitGround,"Courtyard / pool / garden / court"+(byId("clubScenario").checked?" / clubhouse":""),hitGround?"Some sampled points receive STP shade.":"No sampled points receive STP shade.")+
     status(a>0||c>0,"Wing A / C lower levels",a>0||c>0?"STP shade reaches part of a sampled face.":"No sampled face receives STP shade.")+
     status(roofHit,"A / B terrace solar",highest<=Math.min(aRoof,bRoof)?metres(highest)+" STP structures are below the "+metres(Math.min(aRoof,bRoof))+" lower terrace. Direct shadows descend from the caster.":roofHit?"A sampled terrace point receives STP shade.":"No sampled terrace points receive STP shade.");
 }
@@ -689,17 +703,42 @@ byId("neighborPresets").onclick=event=>{
   ["nearN","nearE","nearS","nearW"].forEach((id,i)=>{byId(id).value=heights[i];});
   viewer?.rebuild();update();
 };
-byId("camera").onchange=()=>viewer?.camera();
+let pickingFocus=false;
+function setFocusPicking(active,message=""){
+  pickingFocus=active;
+  byId("pickFocus").setAttribute("aria-pressed",String(active));
+  byId("pickFocus").textContent=active?"Cancel picking":"Pick zoom point";
+  byId("viewport").classList.toggle("is-picking",active);
+  const status=byId("focusStatus");
+  status.textContent=message;
+  status.hidden=!message;
+}
+byId("pickFocus").onclick=()=>{
+  if(!viewer)return;
+  if(pickingFocus)setFocusPicking(false);
+  else setFocusPicking(true,"Tap the object or shadow you want to center.");
+};
+byId("viewport").addEventListener("click",event=>{
+  if(!pickingFocus||event.target.tagName!=="CANVAS")return;
+  const box=event.target.getBoundingClientRect();
+  const selected=viewer?.focus(event.clientX-box.left,event.clientY-box.top);
+  setFocusPicking(!selected,selected?"Centered. Use + or pinch to inspect this spot.":"Tap a visible object or a spot on the ground.");
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&pickingFocus)setFocusPicking(false);
+});
+byId("camera").onchange=()=>{setFocusPicking(false);viewer?.camera();};
 byId("panView").onchange=()=>viewer?.interaction();
-byId("amenitiesView").onclick=()=>viewer?.amenities();
+byId("amenitiesView").onclick=()=>{setFocusPicking(false);viewer?.amenities();};
 byId("zoomIn").onclick=()=>viewer?.zoom(1.3);
 byId("zoomOut").onclick=()=>viewer?.zoom(1/1.3);
-byId("zoomReset").onclick=()=>viewer?.camera();
+byId("zoomReset").onclick=()=>{setFocusPicking(false);viewer?.camera();};
 function showZoom(value,minReached=false,maxReached=false){
   byId("zoomReadout").textContent=value.toFixed(1)+"×";
   byId("zoomOut").disabled=minReached;
   byId("zoomIn").disabled=maxReached;
   byId("zoomReset").disabled=false;
+  byId("pickFocus").disabled=false;
 }
 const hideLabelsAt=1.18;
 byId("path").onchange=()=>update(true);
@@ -754,6 +793,7 @@ function create3D(T,OrbitControls,canvas,context){
   sunLight.shadow.normalBias=.13;
   scene.add(sunLight,sunLight.target);
   const group=new T.Group(), pathGroup=new T.Group();
+  const focusRay=new T.Raycaster(),focusNdc=new T.Vector2();
   scene.add(group,pathGroup);
   const material=color=>new T.MeshStandardMaterial({color,roughness:.9});
   let shadowBounds;
@@ -839,6 +879,9 @@ function create3D(T,OrbitControls,canvas,context){
     // residential floors belongs under the A/B tower footprints.
     surface(site,.015,"#bab29f");
     surface(openSpace,.03,"#9ba97e");
+    surface(garden,.05,gardenColor);
+    surface(court,.05,courtColor);
+    for(const stripe of courtStripes)surface(stripe,.055,courtStripeColor);
     for(const outline of [west,north])slab(outline,0,podium,"#aaa18f");
     for(const elevation of [3,6]){
       if(elevation>=podium)continue;
@@ -884,6 +927,7 @@ function create3D(T,OrbitControls,canvas,context){
         const [x,z]=centerOf(m.outline);
         label(eastLabel(m),x,m.top+4,z);
         if(mesh){
+          mesh.userData.skipFocus=true;
           mesh.material.transparent=true;
           mesh.material.opacity=.42;
           mesh.material.depthWrite=false;
@@ -1010,6 +1054,20 @@ function create3D(T,OrbitControls,canvas,context){
     camera.position.copy(controls.target).add(offset.setLength(distance));
     controls.update();draw();
   }
+  function focus(x,y){
+    const width=host.clientWidth,height=host.clientHeight;
+    if(!width||!height)return false;
+    focusNdc.set(2*x/width-1,1-2*y/height);
+    focusRay.setFromCamera(focusNdc,camera);
+    const surfaces=group.children.filter(object=>object.isMesh&&object.visible&&!object.userData.skipFocus);
+    const hit=focusRay.intersectObjects(surfaces,false)[0];
+    if(!hit)return false;
+    const movement=hit.point.clone().sub(controls.target);
+    controls.target.copy(hit.point);
+    camera.position.add(movement);
+    controls.update();draw();
+    return true;
+  }
   function sunPath(){
     clear(pathGroup);
     if(!byId("path").checked)return;
@@ -1051,7 +1109,7 @@ function create3D(T,OrbitControls,canvas,context){
   new ResizeObserver(resize).observe(host);
   byId("mode").textContent="3D";
   function amenities(){byId("camera").value="amenities";chooseCamera();}
-  return {rebuild,camera:chooseCamera,update,reorient,interaction,zoom,amenities};
+  return {rebuild,camera:chooseCamera,update,reorient,interaction,zoom,amenities,focus};
 }
 function createFallback(reason){
   const host=byId("viewport"), canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
@@ -1077,7 +1135,7 @@ function createFallback(reason){
   const point=event=>{const bounds=canvas.getBoundingClientRect();return [event.clientX-bounds.left,event.clientY-bounds.top];};
   const pair=values=>({x:(values[0][0]+values[1][0])/2,y:(values[0][1]+values[1][1])/2,d:Math.hypot(values[0][0]-values[1][0],values[0][1]-values[1][1])});
   canvas.addEventListener("pointerdown",event=>{
-    if(pointers.size>=2||event.button>0)return;
+    if(pickingFocus||pointers.size>=2||event.button>0)return;
     pointers.set(event.pointerId,point(event));
     canvas.setPointerCapture(event.pointerId);
   });
@@ -1129,6 +1187,8 @@ function createFallback(reason){
     poly(rect(50,60,550,465),"#dbe6d7");
     for(const road of roads)poly(road.outline,"#c2b19d");
     poly(site,"#eee2cf");poly(openSpace,"#bac7a2");poly(rampOutline,"#b6ac9f");poly(pool,"#79b9c2");
+    poly(garden,gardenColor);poly(court,courtColor);
+    for(const stripe of courtStripes)poly(stripe,courtStripeColor);
     if(stp)poly(stp.parcel,stpParcelColor);
     const sceneMasses=masses();
     if(sun.up>0){
@@ -1222,6 +1282,10 @@ function createFallback(reason){
   }
   new ResizeObserver(draw).observe(host);
   function reset(){planarZoom=1;panX=0;panY=0;amenitiesFocused=false;draw();}
+  function focus(x,y){
+    applyZoom(1,x,y,host.clientWidth/2,host.clientHeight/2);
+    return true;
+  }
   function amenities(){
     reset();
     if(!overview)return;
@@ -1231,7 +1295,7 @@ function createFallback(reason){
     const factor=Math.min((w-42)/((right-left+8)*fit),(h-105)/((south-north+8)*fit));
     applyZoom(factor,startX+(left+right)/2*fit,startZ+(north+south)/2*fit,w/2,h/2);
   }
-  return {rebuild:draw,camera:reset,reorient(){if(amenitiesFocused)amenities();},interaction(){},zoom:applyZoom,amenities,update(s){worldSun=s;draw();}};
+  return {rebuild:draw,camera:reset,reorient(){if(amenitiesFocused)amenities();},interaction(){},zoom:applyZoom,amenities,focus,update(s){worldSun=s;draw();}};
 }
 function withTimeout(promise,ms){
   let timeout;
