@@ -39,12 +39,19 @@ body.viewer-expanded{overflow:hidden}
 #fullscreenTime{flex:1;width:auto;min-width:60px}
 #pickFocus{margin-bottom:8px}
 #viewport.is-picking canvas{cursor:crosshair}
-#viewOptions{position:relative;margin:0;padding:0;background:none}
+#viewOptions{margin:7px 0;padding:0;background:none}
 #viewOptions summary{border:1px solid #b4c9bf;border-radius:8px;background:#f4f8f5;padding:0 10px}
-#viewMenu{position:absolute;top:calc(100% + 5px);left:0;z-index:12;width:min(390px,calc(100vw - 36px));max-height:min(62dvh,490px);overflow:auto;background:white;border:1px solid #b4c9bf;border-radius:12px;padding:10px;box-shadow:0 8px 22px #17392f33}
+#viewMenu{max-width:480px;margin:4px 0 0;background:white;border:1px solid #b4c9bf;border-radius:10px;padding:10px}
 #viewOptions:not([open]) #viewMenu{display:none}
 #viewerShell[data-expanded="true"] #viewerControls{overflow:visible}
 .compact-view-tools{justify-content:flex-start}
+.quick-view-tools{gap:5px;margin-bottom:5px}
+.quick-view-tools button,.quick-view-tools select,#objectFocusTools button,#objectFocusTools select{padding:5px 8px;font-size:14px;min-height:44px}
+#objectFocusTools select{min-width:115px;max-width:55%}
+#objectFocusTools{margin:0 0 5px}
+.viewerTimelines{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
+.viewerTimelines .timeline{min-width:0;margin:4px 0 0}
+@media(max-width:620px){.viewerTimelines{grid-template-columns:1fr;gap:1px}#viewport{height:clamp(290px,49svh,480px)}}
 .settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .settings-grid label{font-size:13px;font-weight:600}
 .settings-grid select{width:100%;margin-bottom:4px}
@@ -106,42 +113,25 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <header><h1>Aryaban 3D shadow study</h1><p class="note">Kiwale, Pune · estimated site geometry · all times IST</p></header>
 <section id="viewerShell" aria-label="Shadow simulation viewer">
 <div id="viewerControls">
-<div class="viewer-tools compact-view-tools">
-<details id="viewOptions"><summary>Settings</summary><div id="viewMenu">
-<div class="settings-grid">
-<div class="timeline yearly-timeline">
-<label for="date">Day of year · <output id="yearDay"></output></label>
-<div class="timeline-track">
-<svg id="yearPlot" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Daylight duration through the year"></svg>
-<input id="date" type="range" min="1" max="365" value="355" aria-label="Day of year">
+<div class="viewer-tools compact-view-tools quick-view-tools">
+<select id="renderMode" aria-label="Simulation view"><option value="3d">3D view</option><option value="2d">2D view</option></select>
+<button id="pickFocus" type="button" aria-pressed="false" disabled>Pick point</button>
+<button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button>
 </div>
-<div class="timeline-ticks"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Dec</span></div>
-</div>
-<select id="presets" aria-label="Seasonal date"><option value="">Custom date</option><option value="80">21 March</option><option value="105">15 April</option><option value="172">21 June</option><option value="266">23 September</option><option value="355" selected>21 December</option></select>
-<label for="siteRotation">North rotation <output id="siteRotationValue" for="siteRotation">21° clockwise</output><input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21"></label>
-<select id="rotationPresets" aria-label="North rotation preset"><option value="">Custom rotation</option><option value="21" selected>Mobile field reading (21°)</option><option value="35">Brochure North symbol (35°)</option></select>
-</div>
-<div class="viewer-tools"><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="mapLabelsOn" type="checkbox" checked> Map labels</label><label class="check"><input id="panView" type="checkbox"> Drag to orbit</label></div>
-<select id="camera" hidden aria-label="Saved camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select>
-<button id="pickFocus" type="button" aria-pressed="false" disabled>Pick zoom point</button>
 <div id="objectFocusTools" role="group" aria-label="Center or fit an object">
-<label for="focusObject">Object</label>
-<select id="focusObject">
+<select id="focusObject" aria-label="Object to center or fit">
 <option value="mandir">Mandir</option><option value="court">Multi-use court</option><option value="pool">Pool</option><option value="garden">Garden</option>
 <option value="wingC">Wing C</option><option value="wingA">Wing A</option><option value="wingB">Wing B</option><option value="courtyard">Courtyard</option><option value="roofA">Wing A terrace</option><option value="roofB">Wing B terrace</option>
 <option value="stp">South STP</option><option value="eastBox">East Box</option>
 </select>
 <button id="centerObject" type="button" disabled>Center</button>
-<button id="fitObject" type="button" disabled>Fit whole object</button>
+<button id="fitObject" type="button" disabled>Fit</button>
 </div>
-<p id="phase" class="note"></p>
-<p id="viewerDetail" class="note" hidden></p>
-</div></details>
-<button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button>
-</div>
+
 <p id="focusStatus" class="note" role="status" hidden></p>
 </div>
 <div id="viewport" aria-label="Interactive shadow scene"><div id="viewPlayback" role="group" aria-label="Simulation time and playback"><div><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div><button id="viewPlay" type="button" aria-pressed="false">▶ Play day</button></div><output id="roofSun" hidden></output><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div><div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
+<div class="viewerTimelines">
 <div class="timeline day-timeline">
 <div class="timeline-track">
 <svg id="dayPlot" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Sun elevation and daylight through the selected day"></svg>
@@ -150,7 +140,28 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <div class="timeline-ticks day-ticks"><span style="--x:0%">06:00</span><span style="--x:23.08%">09:00</span><span style="--x:46.15%">12:00</span><span style="--x:69.23%">15:00</span><span style="--x:100%">19:00</span></div>
 <small id="daylightTimes"></small>
 </div>
+<div class="timeline yearly-timeline">
+<label for="date">Day of year · <output id="yearDay"></output></label>
+<div class="timeline-track">
+<svg id="yearPlot" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Daylight duration through the year"></svg>
+<input id="date" type="range" min="1" max="365" value="355" aria-label="Day of year">
+</div>
+<div class="timeline-ticks"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Dec</span></div>
+</div>
+</div>
 </section>
+<details id="viewOptions"><summary>More options</summary><div id="viewMenu">
+<select id="presets" aria-label="Seasonal date"><option value="">Custom date</option><option value="80">21 March</option><option value="105">15 April</option><option value="172">21 June</option><option value="266">23 September</option><option value="355" selected>21 December</option></select>
+<label for="siteRotation">North rotation <output id="siteRotationValue" for="siteRotation">21° clockwise</output><input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21"></label>
+<select id="rotationPresets" aria-label="North rotation preset"><option value="">Custom rotation</option><option value="21" selected>Mobile field reading (21°)</option><option value="35">Brochure North symbol (35°)</option></select>
+</div>
+<div class="viewer-tools"><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="mapLabelsOn" type="checkbox" checked> Map labels</label><label class="check"><input id="panView" type="checkbox"> Drag to orbit</label></div>
+
+<select id="camera" hidden aria-label="Saved camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select>
+<p id="phase" class="note"></p>
+<p id="viewerDetail" class="note" hidden></p>
+
+</div></details>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
 <div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
 <section class="stp-card" aria-labelledby="stpImpactHeading">
@@ -888,7 +899,7 @@ let pickingFocus=false;
 function setFocusPicking(active,message=""){
   pickingFocus=active;
   byId("pickFocus").setAttribute("aria-pressed",String(active));
-  byId("pickFocus").textContent=active?"Cancel picking":"Pick zoom point";
+  byId("pickFocus").textContent=active?"Cancel":"Pick point";
   byId("viewport").classList.toggle("is-picking",active);
   const status=byId("focusStatus");
   status.textContent=message;
@@ -1508,6 +1519,7 @@ function create3D(T,OrbitControls,canvas,context){
   rebuild();chooseCamera();resize();
   new ResizeObserver(resize).observe(host);
   byId("mode").textContent="3D";
+  byId("renderMode").value="3d";
   function amenities(){byId("camera").value="amenities";chooseCamera();}
   return {rebuild,camera:chooseCamera,update,reorient,interaction,zoom,amenities,focus,focusObject};
 }
@@ -1515,6 +1527,7 @@ function createFallback(reason){
   const host=byId("viewport"), canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
   host.prepend(canvas);
   byId("mode").textContent="2D preview";
+  byId("renderMode").value="2d";
   byId("northNeedle").style.transform="rotate(0rad)";
   byId("roofSun").hidden=true;
   byId("viewerStatus").textContent="2D view. Drag to pan. Pinch or use + and − to zoom.";
@@ -1976,7 +1989,22 @@ document.querySelector("main").addEventListener("change",event=>{
 });
 byId("roofSection").addEventListener("toggle",()=>{if(byId("roofSection").open)drawRoof();});
 
+byId("renderMode").onchange=event=>{
+  const url=new URL(location.href);
+  if(event.target.value==="2d")url.searchParams.set("view","2d");
+  else url.searchParams.delete("view");
+  const scenario=scenarioValues();
+  // A 2D fallback disables the camera selector and marks it "plan". Start
+  // a newly selected 3D view at the overview rather than that fallback state.
+  if(event.target.value==="3d"&&byId("camera").disabled)scenario.camera="iso";
+  url.hash=new URLSearchParams({scenario:JSON.stringify(scenario)}).toString();
+  location.href=url.href;
+};
+
 async function startViewer(){
+  if(new URLSearchParams(location.search).get("view")==="2d"){
+    return createFallback("The 2D preview was selected using the viewer link.");
+  }
   const canvas=document.createElement("canvas");
   let context;
   try{
