@@ -75,18 +75,18 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <p class="note" id="eastResult"></p>
 </section>
 <details id="eastSettings" open><summary>Worst-case east box (across 18 m East DP Road)</summary>
-<p class="note">Hypothetical square across the east road, centered on Aryaban's east frontage and parallel to the road. Its parcel and dimensions are estimates. The box stays outside the road.</p>
+<p class="note">Hypothetical square across the east road, centered on Aryaban's east frontage and parallel to the road. Its parcel and dimensions are estimates. The box stays at least 25 ft (7.62 m) beyond the road’s outer edge. Turn it off to remove it, or uncheck height matching to set a custom height.</p>
 <label class="check"><input id="eastOn" type="checkbox" checked> Show East Worst-Case Box</label>
 <label class="check"><input id="eastMatch" type="checkbox" checked> Match Aryaban terrace height (Wing A)</label>
 <label class="check"><input id="eastRoof" type="checkbox"> Include tallest rooftop feature</label>
 <div class="row" id="eastPresets">
-<button type="button" data-east="0">Full box · 18 m gap</button>
-<button type="button" data-east="6">Full box · 24 m gap</button>
+<button type="button" data-east="7.62">Full box · 25 ft margin</button>
+<button type="button" data-east="13.62">Full box · 13.62 m margin</button>
 <button type="button" data-east="off">Off</button>
 </div>
 <div class="stp-grid" id="eastSliders"></div>
 <details><summary>21 December 2026 east box reference</summary>
-<p class="note">Due-west check for a 58.3 m box and an 18 m gap. The rotated footprint can still shade a sampled part of Aryaban after the due-west check clears.</p>
+<p class="note">Earlier due-west benchmark for a 58.3 m box and an 18 m gap. The live model adds a 25 ft minimum margin beyond the road. The rotated footprint can still shade a sampled part of Aryaban after the due-west check clears.</p>
 <table class="stp-table"><thead><tr><th scope="col">IST</th><th scope="col">Westward reach</th><th scope="col">Reference height reached</th></tr></thead><tbody id="eastReference"></tbody></table>
 </details>
 </details>
@@ -99,7 +99,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <div class="stp-grid" id="stpSliders"></div>
 <label for="stpPosition">Provisional utility location</label>
 <select id="stpPosition"><option value="north">North-facing edge · closest</option><option value="south">South / rear edge · farther</option></select>
-<p class="note">The requested setback is measured along the model’s south axis from Aryaban’s southern edge. Where it overlaps the modeled DP road, the parcel shifts to clear the road. The live card reports actual model distances.</p>
+<p class="note">The parcel and its structures run parallel to Aryaban’s straight south boundary. The requested setback is measured perpendicular to that boundary. The parcel moves farther out when needed to keep at least 25 ft (7.62 m) beyond the road edge.</p>
 <details><summary>21 December 2026 reference lengths</summary>
 <p class="note">These are total ground shadow lengths along the shadow bearing for 10 m and 12 m structures. The northward projection is usually shorter.</p>
 <table class="stp-table"><thead><tr><th scope="col">IST</th><th scope="col">Sun elevation</th><th scope="col">10 m</th><th scope="col">12 m</th></tr></thead><tbody id="stpReference"></tbody></table>
@@ -265,8 +265,8 @@ let viewer, ends = daylight(day()), timer = null, playbackStarted = false;
 
 const stpInputs=[
   ["stpSetback","Requested south setback",0,60,15,1],
-  ["stpWidth","Parcel width E–W",55,160,90,1],
-  ["stpDepth","Parcel depth N–S",50,115,70,1],
+  ["stpWidth","Parcel width along south boundary",55,160,90,1],
+  ["stpDepth","Parcel depth beyond south boundary",50,115,70,1],
   ["stpBasin","Open basin height",0,6,3.5,.5],
   ["stpUtility","Utility height",0,18,10,.5]
 ];
@@ -277,15 +277,33 @@ for(const [id,name,min,max,value,step] of stpInputs){
 const stpLabel="Proposed STP (20 MLD · Est.)";
 const stpParcelColor="#d9ebe6";
 const stpOutlineColor="#286f77";
-const aryabanSouth=Math.max(...site.map(([,z])=>z));
-const southCenter=centerOf(site)[0];
+const minRoadMargin=25*.3048;
+const aryabanSouth=0;
+const southOrigin=site.at(-1),southEnd=site.at(-2);
+const southLength=Math.hypot(southEnd[0]-southOrigin[0],southEnd[1]-southOrigin[1]);
+const southAlong=[(southEnd[0]-southOrigin[0])/southLength,(southEnd[1]-southOrigin[1])/southLength];
+const southOut=[-southAlong[1],southAlong[0]];
+const southCenter=southLength/2;
+function southToSite([x,z]){
+  return [southOrigin[0]+x*southAlong[0]+z*southOut[0],southOrigin[1]+x*southAlong[1]+z*southOut[1]];
+}
+function siteToSouth([x,z]){
+  const dx=x-southOrigin[0],dz=z-southOrigin[1];
+  return [dx*southAlong[0]+dz*southAlong[1],dx*southOut[0]+dz*southOut[1]];
+}
+function sunInSouthFrame(worldSun){
+  const sun=sunInSite(worldSun);
+  return {...sun,east:sun.east*southAlong[0]+sun.south*southAlong[1],
+    south:sun.east*southOut[0]+sun.south*southOut[1]};
+}
 const clubhouseOutline=rect(22,40,17,6);
 const stpPresets={typical:[3.5,10],conservative:[4.5,12],tall:[6,16]};
 const metres=n=>n.toFixed(1)+" m";
 function clippedRoadSouth(xMin,xMax){
   // Intersect road edges with the parcel's east/west limits, including vertices within the span.
   const zValues=[];
-  for(const {outline} of roads){
+  for(const road of roads){
+    const outline=road.outline.map(siteToSouth);
     outline.forEach(([x,z],i)=>{
       if(x>=xMin&&x<=xMax)zValues.push(z);
       const [bx,bz]=outline[(i+1)%outline.length];
@@ -299,14 +317,18 @@ function clippedRoadSouth(xMin,xMax){
 function buildStp(){
   const width=setting("stpWidth"),depth=setting("stpDepth"),requested=setting("stpSetback");
   const left=southCenter-width/2,right=southCenter+width/2;
-  const start=Math.max(aryabanSouth+requested,clippedRoadSouth(left,right)+.5);
+  const roadEdge=clippedRoadSouth(left,right);
+  const start=Math.max(aryabanSouth+requested,roadEdge+minRoadMargin);
   const utilityDepth=11;
   const utilityZ=byId("stpPosition").value==="south"?start+depth-2-utilityDepth/2:start+2+utilityDepth/2;
   const basinZ=start+depth/2, basinDepth=depth-30;
-  const make=(x,z,w,d,top,color)=>({outline:rect(x,z,w,d),base:0,top,color,stp:true,box:[x-w/2,x+w/2,z-d/2,z+d/2]});
+  const make=(x,z,w,d,top,color)=>({outline:rect(x,z,w,d).map(southToSite),base:0,top,color,stp:true,box:[x-w/2,x+w/2,z-d/2,z+d/2]});
   const utility=make(southCenter,utilityZ,Math.min(24,width*.4),utilityDepth,setting("stpUtility"),"#818c90");
   const basins=[-1,1].map(side=>make(southCenter+side*width*.23,basinZ,width*.39,basinDepth,setting("stpBasin"),"#246e79"));
-  return {start,requested,utility,basins,parts:[...basins,utility],parcel:rect(southCenter,start+depth/2,width,depth),end:start+depth};
+  const parcel=rect(southCenter,start+depth/2,width,depth).map(southToSite);
+  const setbackLine=[[southCenter,aryabanSouth],[southCenter,start]].map(southToSite);
+  const marginLine=[[southCenter,roadEdge],[southCenter,start]].map(southToSite);
+  return {start,requested,roadMargin:start-roadEdge,utility,basins,parts:[...basins,utility],parcel,setbackLine,marginLine,end:Math.max(...parcel.map(([,z])=>z))};
 }
 function outlineSamples(outline,closed=true){
   return outline.flatMap(([x,z],i)=>{
@@ -354,11 +376,11 @@ function shadowHeightAt([x,z],sun,part){
 }
 function maxShadowHeight(samples,sun,parts){
   let maximum=0;
-  for(const point of samples)for(const part of parts)maximum=Math.max(maximum,shadowHeightAt(point,sun,part));
+  for(const point of samples)for(const part of parts)maximum=Math.max(maximum,shadowHeightAt(siteToSouth(point),sun,part));
   return maximum;
 }
 function refreshStp(worldSun){
-  const sun=sunInSite(worldSun);
+  const sun=sunInSouthFrame(worldSun);
   for(const [id] of stpInputs)byId(id+"Value").textContent=Number(byId(id).value)+" m";
   const stp=buildStp(),active=byId("stpOn").checked,lit=sun.up>0;
   const metrics=byId("stpMetrics"),checks=byId("stpChecks");
@@ -382,9 +404,10 @@ function refreshStp(worldSun){
   const highest=Math.max(...stp.parts.map(part=>part.top));
   const roofHit=highest>Math.min(aRoof,bRoof)&&(maxShadowHeight(stpReceivers.aRoof,sun,stp.parts)>aRoof||maxShadowHeight(stpReceivers.bRoof,sun,stp.parts)>bRoof);
   byId("stpSummary").textContent="Provisional placement · "+metres(stp.start-aryabanSouth)+" parcel setback in the model."+
-    (stp.start-aryabanSouth>stp.requested+.01?" Shifted south to clear the DP road.":"");
+    (stp.start-aryabanSouth>stp.requested+.01?" Shifted south to keep the road margin.":"")+
+    " Road-edge margin: "+stp.roadMargin.toFixed(2)+" m." ;
   metrics.innerHTML=[
-    ["Utility reach toward true north",metres(reach)],["Utility face distance",metres(actualGap)],
+    ["Utility reach toward true north",metres(reach)],["Utility face distance",metres(actualGap)],["Road-edge margin",stp.roadMargin.toFixed(2)+" m"],
     ["Gap remaining along site axis",gap>=0?metres(gap):metres(-gap)+" past reference"],
     ["South wall reached",southWall>0?metres(Math.min(1.5,southWall))+" of 1.5 m":"No"],
     ["Wing A / Wing C face reached",metres(Math.min(a,aRoof))+" / "+metres(Math.min(c,setting("wingC")))]
@@ -415,7 +438,7 @@ const frontage=site.slice(1,7).map(station);
 const frontageMiddle=(Math.max(...frontage)+Math.min(...frontage))/2;
 const fullBoxSide=Math.ceil((Math.max(...frontage)-Math.min(...frontage))*10)/10;
 const eastInputs=[
-  ["eastSetback","Front setback beyond road",0,15,0,1],
+  ["eastSetback","Front margin beyond road",minRoadMargin,15,minRoadMargin,.01],
   ["eastSide","Square side",20,Math.ceil(fullBoxSide+40),fullBoxSide,.1],
   ["eastHeight","Manual box height",0,75,58.3,.1]
 ];
@@ -426,14 +449,14 @@ for(const [id,name,min,max,value,step] of eastInputs){
 const eastColor="#bd8747";
 const eastShadowColor="#9a6b35";
 function eastBox(){
-  const size=setting("eastSide"),setback=setting("eastSetback");
+  const size=setting("eastSide"),setback=Math.max(minRoadMargin,setting("eastSetback"));
   const terrace=setting("podium")+17*setting("northFloor");
   const roof=byId("eastRoof").checked?Math.max(setting("parapet"),setting("headroom"),setting("tank")):0;
   const top=byId("eastMatch").checked?terrace+roof:setting("eastHeight");
   const first=frontageMiddle-size/2,last=frontageMiddle+size/2;
   const world=(s,d)=>[outerStart[0]+along[0]*s+across[0]*d,outerStart[1]+along[1]*s+across[1]*d];
   return {outline:[world(first,setback),world(last,setback),world(last,setback+size),world(first,setback+size)],
-    box:[first,last,setback,setback+size],top,base:0,color:eastColor,east:true,gap:18+setback,size};
+    box:[first,last,setback,setback+size],top,base:0,color:eastColor,east:true,gap:18+setback,setback,size};
 }
 function eastLabel(box){return "East Box ("+metres(box.top)+" · Est.)";}
 function westCheck(height,gap,sun){
@@ -477,6 +500,7 @@ const eastReceivers={boundary:outlineSamples(site.slice(1,7),false),faces:outlin
 function refreshEast(sun){
   const box=eastBox(),active=byId("eastOn").checked;
   for(const [id] of eastInputs)byId(id+"Value").textContent=metres(id==="eastHeight"?box.top:setting(id));
+  byId("eastSetbackValue").textContent=box.setback.toFixed(2)+" m";
   byId("eastHeight").disabled=byId("eastMatch").checked;
   byId("eastRoof").disabled=!byId("eastMatch").checked;
   const summary=byId("eastSummary"),metrics=byId("eastMetrics"),result=byId("eastResult");
@@ -488,7 +512,7 @@ function refreshEast(sun){
   summary.textContent=metres(box.top)+" high · "+metres(box.size)+" square · "+(box.size>=fullBoxSide?"full frontage or wider":"partial frontage")+" · provisional.";
   const faceTop=setting("podium")+17*setting("northFloor");
   const clears=clearingTime(box);
-  metrics.innerHTML=[["Road + front setback",metres(box.gap)],["Due-west shadow reach",metres(check.reach)],
+  metrics.innerHTML=[["Road + front margin",box.gap.toFixed(2)+" m"],["Road-edge margin",box.setback.toFixed(2)+" m"],["Due-west shadow reach",metres(check.reach)],
     ["Height at nominal gap",check.hit?metres(check.hit):"Clear"],["Wing A face reached",face?metres(Math.min(faceTop,face)):"Clear"],
     ["Due-west reference clears",clears.dueWest],["Approx. east boundary clears",clears.plot]].map(([key,value])=>"<dt>"+key+"</dt><dd>"+value+"</dd>").join("");
   result.className="note "+(boundary>0?"hit":"clear");
@@ -717,14 +741,15 @@ function create3D(T,OrbitControls,canvas,context){
       const stp=buildStp();
       surface(stp.parcel,.02,stpParcelColor);
       const toVector=([x,z])=>new T.Vector3(x,.13,z);
-      const paths=[[...stp.parcel,stp.parcel[0]],[[southCenter,aryabanSouth],[southCenter,stp.start]]];
+      const paths=[[...stp.parcel,stp.parcel[0]],stp.setbackLine];
       for(const path of paths){
         const geometry=new T.BufferGeometry().setFromPoints(path.map(toVector));
         const line=new T.Line(geometry,new T.LineDashedMaterial({color:stpOutlineColor,dashSize:2,gapSize:1.2}));
         line.computeLineDistances();
         group.add(line);
       }
-      label(stpLabel,southCenter,Math.max(...stp.parts.map(part=>part.top))+4,centerOf(stp.parcel)[1]);
+      const [x,z]=centerOf(stp.parcel);
+      label(stpLabel,x,Math.max(...stp.parts.map(part=>part.top))+4,z);
     }
     if(byId("clubScenario").checked)label("Clubhouse",22,7,40);
     for(const m of masses()){
@@ -947,7 +972,7 @@ function createFallback(reason){
     }
     if(stp){
       ctx.setLineDash([3,1.6]);ctx.lineWidth=1;ctx.strokeStyle=stpOutlineColor;
-      for(const points of [[...stp.parcel,stp.parcel[0]],[[southCenter,aryabanSouth],[southCenter,stp.start]]]){
+      for(const points of [[...stp.parcel,stp.parcel[0]],stp.setbackLine]){
         ctx.beginPath();points.forEach(([x,z],i)=>i?ctx.lineTo(x,z):ctx.moveTo(x,z));ctx.stroke();
       }
       ctx.setLineDash([]);
@@ -976,7 +1001,8 @@ function createFallback(reason){
     if(east){const [x,z]=centerOf(east.outline);tag(eastLabel(east),x,z,eastShadowColor);}
     if(stp){
       const [x,z]=centerOf(stp.parcel);tag(stpLabel,x,z,stpOutlineColor);
-      tag("Setback "+metres(stp.start-aryabanSouth),southCenter,(aryabanSouth+stp.start)/2,stpOutlineColor);
+      const [gapX,gapZ]=centerOf(stp.marginLine);
+      tag("Road margin "+stp.roadMargin.toFixed(2)+" m",gapX,gapZ,stpOutlineColor);
     }
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
