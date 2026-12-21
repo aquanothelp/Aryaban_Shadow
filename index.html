@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#17392f;font:16px/1.45 system-ui,sans-serif}
 main{max-width:960px;margin:auto;padding:16px max(14px,env(safe-area-inset-right)) 28px max(14px,env(safe-area-inset-left))}
 h1{font-size:clamp(24px,5vw,36px);margin:0}p{margin:8px 0}header{margin-bottom:10px}
-.status{position:sticky;top:0;z-index:2;background:#163d34;color:white;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status{background:#163d34;color:white;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .status strong{display:block}.status small{color:#dcf0e8}.status button{background:#e4f5e9;color:#14372d;white-space:nowrap}
 .controls,details{background:white;border-radius:12px;padding:12px;margin:8px 0}
 .controls label{display:block;font-weight:650}.slider{display:block;width:100%;margin:0;height:35px;accent-color:#23765c}
@@ -23,6 +23,20 @@ button[aria-pressed=true]{background:#205d4c;color:white}button{cursor:pointer}
 #zoomTools output{background:#17392f;color:white;border-radius:7px;padding:6px 8px;font-size:13px;min-width:46px;text-align:center}
 #zoomTools button:disabled{opacity:.55}
 #amenitiesView{margin-bottom:8px}
+#objectFocusTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0 8px}
+#objectFocusTools label{font-size:14px}
+#objectFocusTools select{max-width:100%}
+#viewerShell .fullscreen-only{display:none}
+#viewerShell[data-expanded="true"]{
+  background:#edf3ef;display:flex;flex-direction:column;overflow:hidden;
+  width:100%;height:100%;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+#viewerShell[data-expanded="true"] .fullscreen-only{display:flex;align-items:center;gap:8px}
+#viewerShell[data-expanded="true"] #viewerControls{flex:0 0 auto;max-height:44%;overflow:auto;overscroll-behavior:contain}
+#viewerShell[data-expanded="true"] #viewport{flex:1;min-height:0;height:auto}
+#viewerShell.window-expanded{position:fixed;inset:0;z-index:1000;height:100dvh}
+body.viewer-expanded{overflow:hidden}
+#fullscreenTime{flex:1;width:auto;min-width:60px}
 #pickFocus{margin-bottom:8px}
 #viewport.is-picking canvas{cursor:crosshair}
 .viewer-tools{flex-wrap:wrap}
@@ -66,11 +80,26 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 </div>
 <p class="note">The brochure arrow leans left of page-up. Rotate the drawing clockwise to bring that arrow to true north.</p>
 </section>
-<div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="panView" type="checkbox"> Drag to pan</label></div>
+<section id="viewerShell" aria-label="Shadow simulation viewer">
+<div id="viewerControls">
+<div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="panView" type="checkbox"> Drag to pan</label><button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button></div>
+<div class="fullscreen-only"><label for="fullscreenTime">Time</label><input id="fullscreenTime" class="slider" type="range" min="360" max="1140" step="1" value="750"><output id="fullscreenTimeValue" for="fullscreenTime">12:30 IST</output></div>
 <button id="amenitiesView" type="button">Focus on mandir, garden, pool and court</button>
 <button id="pickFocus" type="button" aria-pressed="false" disabled>Pick zoom point</button>
+<div id="objectFocusTools" role="group" aria-label="Center or fit an object">
+<label for="focusObject">Object</label>
+<select id="focusObject">
+<option value="mandir">Mandir</option><option value="court">Multi-use court</option><option value="pool">Pool</option><option value="garden">Garden</option>
+<option value="wingC">Wing C</option><option value="wingA">Wing A</option><option value="wingB">Wing B</option><option value="courtyard">Courtyard</option>
+<option value="stp">South STP</option><option value="eastBox">East Box</option>
+</select>
+<button id="centerObject" type="button" disabled>Center</button>
+<button id="fitObject" type="button" disabled>Fit whole object</button>
+</div>
 <p id="focusStatus" class="note" role="status" hidden></p>
+</div>
 <div id="viewport" aria-label="Interactive shadow scene"><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div><div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
+</section>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
 <div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
 <section class="stp-card" aria-labelledby="stpImpactHeading">
@@ -643,6 +672,8 @@ byId("stpReference").innerHTML=[540,630,750,870,960].map(t=>{
 function update(dateChanged=false){
   if(dateChanged)ends=daylight(day());
   const time=minutes(), sun=solar(day(),time);
+  byId("fullscreenTime").value=time;
+  byId("fullscreenTimeValue").textContent=timeText(time)+" IST";
   const phase = time<ends[0] ? "Before sunrise" : time>ends[1] ? "After sunset" : time<660 ? "Morning" : time<840 ? "Midday" : "Afternoon";
   byId("stamp").textContent=formatDate.format(utcStart+(day()-1)*86400000)+" · "+timeText(time)+" IST";
   byId("phase").textContent=phase+" · daylight "+timeText(ends[0])+"–"+timeText(ends[1]);
@@ -675,6 +706,10 @@ function setPlaying(playing){
 }
 byId("play").onclick=()=>setPlaying(timer===null);
 byId("time").oninput=()=>{setPlaying(false);playbackStarted=true;update();};
+byId("fullscreenTime").oninput=()=>{
+  byId("time").value=byId("fullscreenTime").value;
+  byId("time").oninput();
+};
 byId("mandirPhotoTime").onclick=()=>{
   setPlaying(false);
   byId("time").value=15*60+43;
@@ -733,14 +768,91 @@ byId("amenitiesView").onclick=()=>{setFocusPicking(false);viewer?.amenities();};
 byId("zoomIn").onclick=()=>viewer?.zoom(1.3);
 byId("zoomOut").onclick=()=>viewer?.zoom(1/1.3);
 byId("zoomReset").onclick=()=>{setFocusPicking(false);viewer?.camera();};
+const viewerShell=byId("viewerShell");
+const fullscreenButton=byId("fullscreenToggle");
+const nativeFullscreen=()=>document.fullscreenElement===viewerShell||document.webkitFullscreenElement===viewerShell;
+function syncFullscreen(){
+  const expanded=nativeFullscreen()||viewerShell.classList.contains("window-expanded");
+  viewerShell.dataset.expanded=String(expanded);
+  document.body.classList.toggle("viewer-expanded",expanded);
+  fullscreenButton.setAttribute("aria-pressed",String(expanded));
+  fullscreenButton.textContent=expanded?"Exit full screen":"Full screen";
+}
+fullscreenButton.onclick=async()=>{
+  if(nativeFullscreen()){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)await exit.call(document);
+    return;
+  }
+  if(viewerShell.classList.contains("window-expanded")){
+    viewerShell.classList.remove("window-expanded");
+    syncFullscreen();
+    return;
+  }
+  if(viewerShell.requestFullscreen){
+    try{
+      await viewerShell.requestFullscreen();
+      syncFullscreen();
+      return;
+    }catch(error){
+      // Some mobile browsers and embedded views disallow element full screen.
+    }
+  }
+  viewerShell.classList.add("window-expanded");
+  syncFullscreen();
+};
+for(const event of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(event,syncFullscreen);
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&viewerShell.classList.contains("window-expanded")){
+    viewerShell.classList.remove("window-expanded");
+    syncFullscreen();
+  }
+});
 function showZoom(value,minReached=false,maxReached=false){
   byId("zoomReadout").textContent=value.toFixed(1)+"×";
   byId("zoomOut").disabled=minReached;
   byId("zoomIn").disabled=maxReached;
   byId("zoomReset").disabled=false;
   byId("pickFocus").disabled=false;
+  byId("centerObject").disabled=false;
+  byId("fitObject").disabled=false;
 }
 const hideLabelsAt=1.18;
+const minDetailZoom=.6,maxDetailZoom=24;
+function focusGeometry(id){
+  let outline,base=0,top=0;
+  switch(id){
+    case "mandir": outline=mandirTiers[0].outline;top=mandirHeight;break;
+    case "court": outline=court;break;
+    case "pool": outline=pool;base=setting("poolLevel");top=base+2.72;break;
+    case "garden": outline=garden;break;
+    case "wingC": outline=wingC;top=setting("wingC");if(!top)return null;break;
+    case "wingA": outline=north;top=setting("podium")+17*setting("northFloor")+Math.max(setting("parapet"),setting("headroom"),setting("tank"));break;
+    case "wingB": outline=west;top=setting("podium")+17*setting("westFloor")+Math.max(setting("parapet"),setting("headroom"));break;
+    case "courtyard": outline=courtOutline;base=top=setting("court");break;
+    case "stp": {
+      if(!byId("stpOn").checked)return null;
+      const stp=buildStp();outline=stp.parcel;top=Math.max(...stp.parts.map(part=>part.top));break;
+    }
+    case "eastBox": {
+      if(!byId("eastOn").checked)return null;
+      const box=eastBox();outline=box.outline;top=box.top;break;
+    }
+    default:return null;
+  }
+  const world=outline.map(p=>rotatePoint(p)),xs=world.map(p=>p[0]),zs=world.map(p=>p[1]);
+  const left=Math.min(...xs),right=Math.max(...xs),northEdge=Math.min(...zs),south=Math.max(...zs);
+  return {world,left,right,north:northEdge,south,base,top,x:(left+right)/2,z:(northEdge+south)/2};
+}
+function chooseObject(fit){
+  const field=byId("focusObject");
+  const target=focusGeometry(field.value),name=field.selectedOptions[0].textContent;
+  if(!target){setFocusPicking(false,name+" is turned off. Enable it first to inspect it.");return;}
+  if(!viewer?.focusObject(target,fit))return;
+  setFocusPicking(false,fit?name+" fits in the display.":name+" is centered at the current zoom.");
+}
+byId("centerObject").onclick=()=>chooseObject(false);
+byId("fitObject").onclick=()=>chooseObject(true);
 byId("path").onchange=()=>update(true);
 for(const input of document.querySelectorAll(".fields input,#future,#trees")){
   input.onchange=()=>{viewer?.rebuild();update();};
@@ -781,6 +893,7 @@ function create3D(T,OrbitControls,canvas,context){
   scene.background=new T.Color("#dcece9");
   const camera=new T.PerspectiveCamera(48,1,.15,950);
   const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableZoom=false;
   controls.maxPolarAngle=Math.PI*.495;
   controls.minDistance=1.2;
   controls.maxDistance=650;
@@ -797,7 +910,7 @@ function create3D(T,OrbitControls,canvas,context){
   scene.add(group,pathGroup);
   const material=color=>new T.MeshStandardMaterial({color,roughness:.9});
   let shadowBounds;
-  let overviewDistance=0;
+  let framedCloseUp=false;
   function clear(parent){
     for(const child of [...parent.children]){
       if(!child.isSprite)child.geometry?.dispose();
@@ -989,13 +1102,12 @@ function create3D(T,OrbitControls,canvas,context){
     if(["pool","roof","amenities"].includes(byId("camera").value))chooseCamera();
   }
   function draw(){
-    const distance=camera.position.distanceTo(controls.target);
-    const zoomLevel=overviewDistance&&distance>0?overviewDistance/distance:1;
+    const zoomLevel=camera.zoom;
     const closePreset=["pool","roof","amenities"].includes(byId("camera").value);
-    const showLabels=!closePreset&&zoomLevel<hideLabelsAt;
+    const showLabels=!framedCloseUp&&!closePreset&&zoomLevel<hideLabelsAt;
     host.dataset.labels=showLabels?"visible":"hidden";
     for(const child of group.children)if(child.isSprite)child.visible=showLabels;
-    if(overviewDistance)showZoom(zoomLevel,distance>=controls.maxDistance-.01,distance<=controls.minDistance+.01);
+    showZoom(zoomLevel,zoomLevel<=minDetailZoom,zoomLevel>=maxDetailZoom);
     renderer.render(scene,camera);
     const m=camera.matrixWorld.elements;
     const heading=Math.atan2(-m[2],m[0]);
@@ -1008,6 +1120,9 @@ function create3D(T,OrbitControls,canvas,context){
     renderer.setSize(w,h,false);draw();
   }
   function chooseCamera(){
+    framedCloseUp=false;
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
     const selected=byId("camera").value;
     const courtyard=setting("court"), roof=setting("podium")+17*setting("northFloor");
     interaction();
@@ -1038,7 +1153,6 @@ function create3D(T,OrbitControls,canvas,context){
       controls.target.set(targetX,roof-1,targetZ);
     }
     else {camera.position.set(94+focusX,east.length||stp?160:110,(east.length||stp?205:120)+focusZ);controls.target.set(focusX,18,focusZ);}
-    overviewDistance=camera.position.distanceTo(controls.target);
     controls.update();draw();
   }
   function interaction(){
@@ -1049,10 +1163,55 @@ function create3D(T,OrbitControls,canvas,context){
     controls.touches.TWO=T.TOUCH.DOLLY_PAN;
   }
   function zoom(factor){
-    const offset=camera.position.clone().sub(controls.target);
-    const distance=T.MathUtils.clamp(offset.length()/factor,controls.minDistance,controls.maxDistance);
-    camera.position.copy(controls.target).add(offset.setLength(distance));
-    controls.update();draw();
+    camera.zoom=T.MathUtils.clamp(camera.zoom*factor,minDetailZoom,maxDetailZoom);
+    camera.updateProjectionMatrix();
+    draw();
+  }
+  // Keep the camera outside the scene. Pinches and wheel events change its
+  // field of view rather than shortening its distance to the orbit target.
+  const viewCanvas=renderer.domElement;
+  viewCanvas.addEventListener("wheel",event=>{
+    event.preventDefault();
+    if(!pickingFocus)zoom(event.deltaY<0?1.15:1/1.15);
+  },{passive:false});
+  let pinchDistance=0;
+  const measurePinch=touches=>touches.length===2
+    ?Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY):0;
+  viewCanvas.addEventListener("touchstart",event=>{pinchDistance=measurePinch(event.touches);},{passive:true});
+  viewCanvas.addEventListener("touchmove",event=>{
+    const next=measurePinch(event.touches);
+    if(!pickingFocus&&pinchDistance>0&&next>0)zoom(next/pinchDistance);
+    pinchDistance=next;
+  },{passive:true});
+  for(const event of ["touchend","touchcancel"]){
+    viewCanvas.addEventListener(event,e=>{pinchDistance=measurePinch(e.touches);},{passive:true});
+  }
+  function focusObject(bounds,fit){
+    const target=new T.Vector3(bounds.x,(bounds.base+bounds.top)/2,bounds.z);
+    const size=Math.max(bounds.right-bounds.left,bounds.south-bounds.north,bounds.top-bounds.base);
+    const distance=Math.max(36,size*1.55);
+    const direction=new T.Vector3(.16,.94,.30).normalize();
+    camera.position.copy(target).addScaledVector(direction,distance);
+    controls.target.copy(target);
+    framedCloseUp=true;
+    const originalZoom=camera.zoom;
+    if(fit)camera.zoom=1;
+    controls.update();
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    if(fit){
+      let radius=0;
+      for(const [x,z] of bounds.world){
+        for(const y of [bounds.base,bounds.top]){
+          const p=new T.Vector3(x,y,z).project(camera);
+          radius=Math.max(radius,Math.abs(p.x),Math.abs(p.y));
+        }
+      }
+      camera.zoom=T.MathUtils.clamp(.72/Math.max(.001,radius),minDetailZoom,maxDetailZoom);
+    }else camera.zoom=originalZoom;
+    camera.updateProjectionMatrix();
+    draw();
+    return true;
   }
   function focus(x,y){
     const width=host.clientWidth,height=host.clientHeight;
@@ -1109,7 +1268,7 @@ function create3D(T,OrbitControls,canvas,context){
   new ResizeObserver(resize).observe(host);
   byId("mode").textContent="3D";
   function amenities(){byId("camera").value="amenities";chooseCamera();}
-  return {rebuild,camera:chooseCamera,update,reorient,interaction,zoom,amenities,focus};
+  return {rebuild,camera:chooseCamera,update,reorient,interaction,zoom,amenities,focus,focusObject};
 }
 function createFallback(reason){
   const host=byId("viewport"), canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
@@ -1122,10 +1281,10 @@ function createFallback(reason){
   byId("panView").checked=true;
   byId("panView").disabled=true;
   let planarZoom=1,panX=0,panY=0,amenitiesFocused=false,overview;
-  const maxZoom=9;
+  const maxZoom=maxDetailZoom;
   const pointers=new Map();
   function applyZoom(factor,fromX=host.clientWidth/2,fromY=host.clientHeight/2,toX=fromX,toY=fromY){
-    const next=Math.min(maxZoom,Math.max(1,planarZoom*factor));
+    const next=Math.min(maxZoom,Math.max(minDetailZoom,planarZoom*factor));
     const actual=next/planarZoom;
     panX=toX-host.clientWidth/2-(fromX-host.clientWidth/2-panX)*actual;
     panY=toY-host.clientHeight/2-(fromY-host.clientHeight/2-panY)*actual;
@@ -1172,11 +1331,18 @@ function createFallback(reason){
     const fit=Math.min((w-22)/(maxX-minX),(h-76)/(maxZ-minZ));
     const k=fit*planarZoom;
     const startX=(w-(maxX-minX)*fit)/2-minX*fit,startZ=43-minZ*fit;
-    overview={fit,startX,startZ};
+    if(overview&&(overview.w!==w||overview.h!==h)&&(planarZoom!==1||panX||panY)){
+      // Keep the same point at the center when entering or leaving full screen.
+      const centerX=(overview.w/2-overview.startX-panX/planarZoom)/overview.fit;
+      const centerZ=(overview.h/2-overview.startZ-panY/planarZoom)/overview.fit;
+      panX=(w/2-startX-centerX*fit)*planarZoom;
+      panY=(h/2-startZ-centerZ*fit)*planarZoom;
+    }
+    overview={fit,startX,startZ,w,h};
     const ox=w/2+(startX-w/2)*planarZoom+panX,oz=h/2+(startZ-h/2)*planarZoom+panY;
     const showLabels=!amenitiesFocused&&planarZoom<hideLabelsAt;
     host.dataset.labels=showLabels?"visible":"hidden";
-    showZoom(planarZoom,planarZoom<=1,planarZoom>=maxZoom);
+    showZoom(planarZoom,planarZoom<=minDetailZoom,planarZoom>=maxZoom);
     const a=rotationDelta(),cos=Math.cos(a),sin=Math.sin(a);
     const [tx,tz]=rotatePoint([0,0]);
     ctx.setTransform(ratio*k*cos,ratio*k*sin,-ratio*k*sin,ratio*k*cos,ratio*(ox+k*tx),ratio*(oz+k*tz));
@@ -1286,6 +1452,20 @@ function createFallback(reason){
     applyZoom(1,x,y,host.clientWidth/2,host.clientHeight/2);
     return true;
   }
+  function focusObject(bounds,fit){
+    if(!overview)return false;
+    const {fit:base,startX,startZ}=overview;
+    const w=host.clientWidth,h=host.clientHeight;
+    if(fit){
+      const width=Math.max(1,bounds.right-bounds.left),depth=Math.max(1,bounds.south-bounds.north);
+      planarZoom=Math.min(maxZoom,Math.max(minDetailZoom,.72*Math.min(w/(width*base),h/(depth*base))));
+    }
+    panX=-(startX+base*bounds.x-w/2)*planarZoom;
+    panY=-(startZ+base*bounds.z-h/2)*planarZoom;
+    amenitiesFocused=true;
+    draw();
+    return true;
+  }
   function amenities(){
     reset();
     if(!overview)return;
@@ -1295,7 +1475,7 @@ function createFallback(reason){
     const factor=Math.min((w-42)/((right-left+8)*fit),(h-105)/((south-north+8)*fit));
     applyZoom(factor,startX+(left+right)/2*fit,startZ+(north+south)/2*fit,w/2,h/2);
   }
-  return {rebuild:draw,camera:reset,reorient(){if(amenitiesFocused)amenities();},interaction(){},zoom:applyZoom,amenities,focus,update(s){worldSun=s;draw();}};
+  return {rebuild:draw,camera:reset,reorient(){if(amenitiesFocused)amenities();},interaction(){},zoom:applyZoom,amenities,focus,focusObject,update(s){worldSun=s;draw();}};
 }
 function withTimeout(promise,ms){
   let timeout;
