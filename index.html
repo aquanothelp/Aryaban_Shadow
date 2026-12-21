@@ -39,10 +39,27 @@ body.viewer-expanded{overflow:hidden}
 #fullscreenTime{flex:1;width:auto;min-width:60px}
 #pickFocus{margin-bottom:8px}
 #viewport.is-picking canvas{cursor:crosshair}
+#viewOptions{position:relative;margin:0;padding:0;background:none}
+#viewOptions summary{border:1px solid #b4c9bf;border-radius:8px;background:#f4f8f5;padding:0 10px}
+#viewMenu{position:absolute;top:calc(100% + 5px);left:0;z-index:12;width:min(390px,calc(100vw - 36px));max-height:min(62dvh,490px);overflow:auto;background:white;border:1px solid #b4c9bf;border-radius:12px;padding:10px;box-shadow:0 8px 22px #17392f33}
+#viewOptions:not([open]) #viewMenu{display:none}
+#viewerShell[data-expanded="true"] #viewerControls{overflow:visible}
+.compact-view-tools{justify-content:flex-start}
+.settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.settings-grid label{font-size:13px;font-weight:600}
+.settings-grid select{width:100%;margin-bottom:4px}
+#roofSun{position:absolute;left:8px;top:65px;z-index:1;pointer-events:none;background:#17392f;color:#fff;padding:4px 7px;border-radius:6px;font-size:12px}
+#viewOptions summary{min-height:44px;line-height:42px;font-size:14px}
+#viewOptions .viewer-tools{justify-content:flex-start;margin:0}
+#viewOptions .check{margin-right:10px}
 .viewer-tools{flex-wrap:wrap}
 #compass{position:absolute;top:8px;right:8px;width:56px;height:56px;border:1px solid #9bb9ac;border-radius:50%;background:#fafffaf5;pointer-events:none;z-index:1}
 #northNeedle{display:block;width:100%;height:100%;transform-origin:center}
-#mode{position:absolute;top:8px;left:8px;pointer-events:none;border-radius:6px;padding:4px 8px;background:#17392fe8;color:white;font-size:12px}
+#mode{position:absolute;bottom:31px;left:8px;pointer-events:none;border-radius:6px;padding:4px 8px;background:#17392fe8;color:white;font-size:12px}
+#viewPlayback{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:8px;align-items:center;max-width:calc(100% - 78px);padding:4px 5px 4px 9px;border-radius:10px;background:#17392ff2;color:white}
+#viewPlayback strong,#viewPlayback small{display:block;white-space:nowrap;line-height:1.2}
+#viewPlayback small{font-size:11px;color:#d8ece3}
+#viewPlayback button{padding:5px 8px;white-space:nowrap;font-size:13px;min-height:44px}
 summary{cursor:pointer;font-weight:650;min-height:28px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-top:9px}
 .fields label{font-size:14px}.fields input{display:block;width:100%;min-width:0}.check{display:inline-flex;align-items:center;min-height:44px;gap:5px}
@@ -68,48 +85,71 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 .scan-track i{display:block;height:100%;background:#32846b}
 #scenarioUrl{display:block;width:100%;font:inherit;margin:8px 0;padding:6px}
 @media(max-width:440px){.fields input{font-size:16px}}
+.timeline{background:#f8fbf8;padding:4px 9px 5px;border-radius:9px}
+.timeline label{display:block;font-size:12px;font-weight:650}
+.timeline-track{position:relative;height:32px;margin:0 7px}
+.timeline-track svg{display:block;width:100%;height:100%;overflow:visible;background:#dce5e4;border-radius:5px}
+.timeline-track input{position:absolute;inset:0;width:calc(100% + 14px);margin:0 -7px;appearance:none;background:transparent;min-height:32px}
+.timeline-track input::-webkit-slider-runnable-track{background:transparent;height:16px}
+.timeline-track input::-webkit-slider-thumb{appearance:none;width:14px;height:23px;margin-top:-3px;border:2px solid white;border-radius:6px;background:#17644d;box-shadow:0 0 0 1px #155144}
+.timeline-track input::-moz-range-track{background:transparent}
+.timeline-track input::-moz-range-thumb{width:11px;height:19px;border:2px solid white;border-radius:6px;background:#17644d;box-shadow:0 0 0 1px #155144}
+.timeline-ticks{display:flex;justify-content:space-between;color:#415b51;font-size:11px;margin:1px 0 0}
+.day-ticks{position:relative;height:16px}
+.day-ticks span{position:absolute;left:var(--x);transform:translateX(-50%)}
+.day-ticks span:first-child{transform:none}.day-ticks span:last-child{transform:translateX(-100%)}
+#daylightTimes{font-size:11px;color:#415b51;display:block;text-align:center}
+.day-timeline{margin-top:4px;flex:none}
 </style>
 </head>
 <body><main>
 <header><h1>Aryaban 3D shadow study</h1><p class="note">Kiwale, Pune · estimated site geometry · all times IST</p></header>
-<div class="status"><div><strong id="stamp">21 December · 12:30 IST</strong><small id="phase"></small></div><button id="play" type="button" aria-pressed="false">▶ Play day</button></div>
-<section class="controls" aria-label="Simulation time and date">
-<label for="time">Time of day</label><input class="slider" id="time" type="range" min="360" max="1140" step="1" value="750">
-<button type="button" id="mandirPhotoTime">Mandir photo time · 15:43 IST</button>
-<div class="ends"><span>06:00</span><span>12:30</span><span>19:00</span></div>
-<label for="date">Day of year</label><input class="slider" id="date" type="range" min="1" max="365" value="355">
-<div class="ends"><span>January</span><span>December 2026</span></div>
-<div class="row" id="presets"><button data-day="80">21 Mar</button><button data-day="105">15 Apr</button><button data-day="172">21 Jun</button><button data-day="266">23 Sep</button><button data-day="355">21 Dec</button></div>
-</section>
-<section class="controls" aria-label="Site orientation">
-<label for="siteRotation">North rotation · <output id="siteRotationValue" for="siteRotation">21° clockwise</output></label>
-<input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21">
-<div class="ends"><span>0° · page-up</span><span>45° · clockwise</span></div>
-<div class="row" id="rotationPresets">
-<button type="button" data-rotation="21" aria-pressed="true">Mobile field reading (21°)</button>
-<button type="button" data-rotation="35" aria-pressed="false">Brochure North symbol (35°)</button>
-</div>
-<p class="note">The brochure arrow leans left of page-up. Rotate the drawing clockwise to bring that arrow to true north.</p>
-</section>
 <section id="viewerShell" aria-label="Shadow simulation viewer">
 <div id="viewerControls">
-<div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="panView" type="checkbox"> Drag to pan</label><button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button></div>
-<div class="fullscreen-only"><label for="fullscreenTime">Time</label><input id="fullscreenTime" class="slider" type="range" min="360" max="1140" step="1" value="750"><output id="fullscreenTimeValue" for="fullscreenTime">12:30 IST</output></div>
-<button id="amenitiesView" type="button">Focus on mandir, garden, pool and court</button>
+<div class="viewer-tools compact-view-tools">
+<details id="viewOptions"><summary>Settings</summary><div id="viewMenu">
+<div class="settings-grid">
+<div class="timeline yearly-timeline">
+<label for="date">Day of year · <output id="yearDay"></output></label>
+<div class="timeline-track">
+<svg id="yearPlot" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Daylight duration through the year"></svg>
+<input id="date" type="range" min="1" max="365" value="355" aria-label="Day of year">
+</div>
+<div class="timeline-ticks"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Dec</span></div>
+</div>
+<select id="presets" aria-label="Seasonal date"><option value="">Custom date</option><option value="80">21 March</option><option value="105">15 April</option><option value="172">21 June</option><option value="266">23 September</option><option value="355" selected>21 December</option></select>
+<label for="siteRotation">North rotation <output id="siteRotationValue" for="siteRotation">21° clockwise</output><input class="slider" id="siteRotation" type="range" min="0" max="45" step="1" value="21"></label>
+<select id="rotationPresets" aria-label="North rotation preset"><option value="">Custom rotation</option><option value="21" selected>Mobile field reading (21°)</option><option value="35">Brochure North symbol (35°)</option></select>
+</div>
+<div class="viewer-tools"><label class="check"><input id="path" type="checkbox" checked> Sun path</label><label class="check"><input id="mapLabelsOn" type="checkbox" checked> Map labels</label><label class="check"><input id="panView" type="checkbox"> Drag to orbit</label></div>
+<select id="camera" hidden aria-label="Saved camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="amenities">Amenities close-up</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select>
 <button id="pickFocus" type="button" aria-pressed="false" disabled>Pick zoom point</button>
 <div id="objectFocusTools" role="group" aria-label="Center or fit an object">
 <label for="focusObject">Object</label>
 <select id="focusObject">
 <option value="mandir">Mandir</option><option value="court">Multi-use court</option><option value="pool">Pool</option><option value="garden">Garden</option>
-<option value="wingC">Wing C</option><option value="wingA">Wing A</option><option value="wingB">Wing B</option><option value="courtyard">Courtyard</option>
+<option value="wingC">Wing C</option><option value="wingA">Wing A</option><option value="wingB">Wing B</option><option value="courtyard">Courtyard</option><option value="roofA">Wing A terrace</option><option value="roofB">Wing B terrace</option>
 <option value="stp">South STP</option><option value="eastBox">East Box</option>
 </select>
 <button id="centerObject" type="button" disabled>Center</button>
 <button id="fitObject" type="button" disabled>Fit whole object</button>
 </div>
+<p id="phase" class="note"></p>
+<p id="viewerDetail" class="note" hidden></p>
+</div></details>
+<button id="fullscreenToggle" type="button" aria-pressed="false">Full screen</button>
+</div>
 <p id="focusStatus" class="note" role="status" hidden></p>
 </div>
-<div id="viewport" aria-label="Interactive shadow scene"><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div><div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
+<div id="viewport" aria-label="Interactive shadow scene"><div id="viewPlayback" role="group" aria-label="Simulation time and playback"><div><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div><button id="viewPlay" type="button" aria-pressed="false">▶ Play day</button></div><output id="roofSun" hidden></output><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div><div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
+<div class="timeline day-timeline">
+<div class="timeline-track">
+<svg id="dayPlot" viewBox="0 0 1000 32" preserveAspectRatio="none" role="img" aria-label="Sun elevation and daylight through the selected day"></svg>
+<input id="time" type="range" min="360" max="1140" step="1" value="750" aria-label="Time of day in IST">
+</div>
+<div class="timeline-ticks day-ticks"><span style="--x:0%">06:00</span><span style="--x:23.08%">09:00</span><span style="--x:46.15%">12:00</span><span style="--x:69.23%">15:00</span><span style="--x:100%">19:00</span></div>
+<small id="daylightTimes"></small>
+</div>
 </section>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
 <div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
@@ -221,7 +261,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
 </details>
 <p class="note">The compound wall follows the full plot perimeter at 1.50 m above grade. The model uses the section’s 0.70 m stone base (450 mm thick) and 0.80 m upper masonry zone (230 mm thick), with a simplified PCC coping profile. Gate openings are not modeled.</p>
-<p class="note">The mandir is 25 ft (7.62 m) tall at the marked location. Its roof profile follows the 15:43 photos. The footprint remains estimated because the foreground car is closer to the camera. The 15:46 refuge photo shows the open slats over the pool. Pergola dimensions are estimates. The mandir photo-time button keeps your selected date.</p>
+<p class="note">The mandir is 25 ft (7.62 m) tall at the marked location. Its roof profile follows the 15:43 photos. The footprint remains estimated because the foreground car is closer to the camera. The 15:46 refuge photo shows the open slats over the pool. Pergola dimensions are estimates.</p>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -433,17 +473,14 @@ function sunInSite(sun){
 function updateRotation(){
   const angle=siteRotation();
   byId("siteRotationValue").textContent=angle+"° clockwise";
-  for(const button of document.querySelectorAll("[data-rotation]")){
-    button.setAttribute("aria-pressed",String(Number(button.dataset.rotation)===angle));
-  }
+  byId("rotationPresets").value=[21,35].includes(angle)?String(angle):"";
   viewer?.reorient();
   update();
 }
 byId("siteRotation").oninput=updateRotation;
-byId("rotationPresets").onclick=event=>{
-  const button=event.target.closest("[data-rotation]");
-  if(!button)return;
-  byId("siteRotation").value=button.dataset.rotation;
+byId("rotationPresets").onchange=event=>{
+  if(!event.target.value)return;
+  byId("siteRotation").value=event.target.value;
   updateRotation();
 };
 let viewer, ends = daylight(day()), timer = null, playbackStarted = false;
@@ -747,13 +784,52 @@ byId("stpReference").innerHTML=[540,630,750,870,960].map(t=>{
   return "<tr><td>"+timeText(t)+"</td><td>"+s.elevation.toFixed(1)+"°</td><td>"+metres(10*factor)+"</td><td>"+metres(12*factor)+"</td></tr>";
 }).join("");
 
+
+let plottedDay=0;
+function drawTimeline(){
+  const selectedDay=day();
+  byId("yearDay").textContent=formatDate.format(utcStart+(selectedDay-1)*86400000);
+  if(plottedDay===selectedDay)return;
+  plottedDay=selectedDay;
+  const scale=t=>(Math.max(360,Math.min(1140,t))-360)*1000/780;
+  const [rise,set]=ends.map(scale);
+  const path=[];
+  for(let t=360;t<=1140;t+=5){
+    const altitude=Math.max(0,solar(selectedDay,t).elevation);
+    path.push(scale(t).toFixed(1)+","+(30-altitude*28/90).toFixed(1));
+  }
+  const marks=[540,720,900].map(t=>'<path d="M'+scale(t)+' 0V32" stroke="#708d81" stroke-opacity=".45" vector-effect="non-scaling-stroke"/>').join("");
+  byId("dayPlot").innerHTML='<rect x="'+rise+'" width="'+Math.max(0,set-rise)+'" height="32" fill="#f6e9b0"/>'+marks+
+    '<path d="M'+rise+' 0V32M'+set+' 0V32" stroke="#ad7523" vector-effect="non-scaling-stroke"/>'+
+    '<polyline points="'+path.join(" ")+'" fill="none" stroke="#247b5b" stroke-width="1.7" vector-effect="non-scaling-stroke"/>';
+  byId("daylightTimes").textContent="Sunrise "+timeText(ends[0])+" · Sunset "+timeText(ends[1])+" IST";
+}
+function drawYearTimeline(){
+  function crossing(d,lo,hi,rising){
+    for(let i=0;i<11;i++){
+      const middle=(lo+hi)/2,above=solar(d,middle).up>0;
+      if(above===rising)hi=middle;else lo=middle;
+    }
+    return (lo+hi)/2;
+  }
+  const points=[];
+  for(let d=1;d<=365;d+=4){
+    const duration=(crossing(d,720,1440,false)-crossing(d,0,720,true))/60;
+    points.push(((d-1)*1000/364).toFixed(1)+","+(30-Math.max(0,Math.min(28,(duration-10)*7))).toFixed(1));
+  }
+  byId("yearPlot").innerHTML='<polygon points="0,32 '+points.join(" ")+' 1000,32" fill="#c5e0ce"/>'+
+    '<polyline points="'+points.join(" ")+'" fill="none" stroke="#247b5b" stroke-width="1.7" vector-effect="non-scaling-stroke"/>';
+}
+drawYearTimeline();
+
 function update(dateChanged=false){
   if(dateChanged)ends=daylight(day());
+  drawTimeline();
   const time=minutes(), sun=solar(day(),time);
-  byId("fullscreenTime").value=time;
-  byId("fullscreenTimeValue").textContent=timeText(time)+" IST";
+  const dateLabel=formatDate.format(utcStart+(day()-1)*86400000);
+  byId("viewTime").textContent=timeText(time)+" IST";
+  byId("viewDate").textContent=dateLabel;
   const phase = time<ends[0] ? "Before sunrise" : time>ends[1] ? "After sunset" : time<660 ? "Morning" : time<840 ? "Midday" : "Afternoon";
-  byId("stamp").textContent=formatDate.format(utcStart+(day()-1)*86400000)+" · "+timeText(time)+" IST";
   byId("phase").textContent=phase+" · daylight "+timeText(ends[0])+"–"+timeText(ends[1]);
   byId("proof").textContent=sun.up>0
     ? "Sun "+sun.elevation.toFixed(1)+"° high · "+sun.azimuth.toFixed(0)+"° bearing · 10 m pole shadow "+(10/Math.tan(sun.elevation*rad)).toFixed(1)+" m toward "+((sun.azimuth+180)%360).toFixed(0)+"°."
@@ -762,7 +838,7 @@ function update(dateChanged=false){
   const winterSun=solar(355,750);
   const northShift=(podium-6)*winterSun.south/winterSun.up;
   byId("podiumEffect").textContent="Terrace heights: "+(podium+17*setting("westFloor")).toFixed(1)+" m (Wing B) and "+(podium+17*setting("northFloor")).toFixed(1)+" m (Wing A). At 12:30 IST on 21 Dec, the terrace shadow tip shifts "+Math.abs(northShift).toFixed(1)+" m "+(northShift<0?"south":"north")+" versus a 6 m podium.";
-  for(const button of document.querySelectorAll("[data-day]"))button.setAttribute("aria-pressed",String(Number(button.dataset.day)===day()));
+  byId("presets").value=[80,105,172,266,355].includes(day())?String(day()):"";
   refreshStp(sun);
   refreshEast(sun);
   viewer?.update(sun,dateChanged);
@@ -770,8 +846,8 @@ function update(dateChanged=false){
 function setPlaying(playing){
   clearInterval(timer);
   timer=null;
-  byId("play").textContent=playing?"Ⅱ Pause":"▶ Play day";
-  byId("play").setAttribute("aria-pressed",String(playing));
+  byId("viewPlay").textContent=playing?"Ⅱ Pause":"▶ Play day";
+  byId("viewPlay").setAttribute("aria-pressed",String(playing));
   if(!playing)return;
   if(!playbackStarted || minutes()===1140)byId("time").value=360;
   playbackStarted=true;
@@ -782,25 +858,17 @@ function setPlaying(playing){
     if(minutes()===1140)setPlaying(false);
   },125);
 }
-byId("play").onclick=()=>setPlaying(timer===null);
+byId("viewPlay").onclick=()=>setPlaying(timer===null);
+byId("mapLabelsOn").checked=!matchMedia("(max-width: 600px)").matches;
+byId("mapLabelsOn").onchange=()=>update();
 byId("time").oninput=()=>{setPlaying(false);playbackStarted=true;update();};
-byId("fullscreenTime").oninput=()=>{
-  byId("time").value=byId("fullscreenTime").value;
-  byId("time").oninput();
-};
-byId("mandirPhotoTime").onclick=()=>{
-  setPlaying(false);
-  byId("time").value=15*60+43;
-  playbackStarted=true;
-  update();
-};
+
 byId("date").oninput=()=>{setPlaying(false);playbackStarted=false;update(true);};
-byId("presets").onclick=event=>{
-  const button=event.target.closest("[data-day]");
-  if(!button)return;
+byId("presets").onchange=event=>{
+  if(!event.target.value)return;
   setPlaying(false);
+  byId("date").value=event.target.value;
   playbackStarted=false;
-  byId("date").value=button.dataset.day;
   update(true);
 };
 byId("podiumPresets").onclick=event=>{
@@ -829,7 +897,7 @@ function setFocusPicking(active,message=""){
 byId("pickFocus").onclick=()=>{
   if(!viewer)return;
   if(pickingFocus)setFocusPicking(false);
-  else setFocusPicking(true,"Tap the object or shadow you want to center.");
+  else {byId("viewOptions").open=false;setFocusPicking(true,"Tap the object or shadow you want to center.");}
 };
 byId("viewport").addEventListener("click",event=>{
   if(!pickingFocus||event.target.tagName!=="CANVAS")return;
@@ -838,11 +906,17 @@ byId("viewport").addEventListener("click",event=>{
   setFocusPicking(!selected,selected?"Centered. Use + or pinch to inspect this spot.":"Tap a visible object or a spot on the ground.");
 });
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&pickingFocus)setFocusPicking(false);
+  if(event.key==="Escape"){
+    if(pickingFocus)setFocusPicking(false);
+    byId("viewOptions").open=false;
+  }
+});
+document.addEventListener("click",event=>{
+  const panel=byId("viewOptions");
+  if(panel.open&&!panel.contains(event.target))panel.open=false;
 });
 byId("camera").onchange=()=>{setFocusPicking(false);viewer?.camera();};
 byId("panView").onchange=()=>viewer?.interaction();
-byId("amenitiesView").onclick=()=>{setFocusPicking(false);viewer?.amenities();};
 byId("zoomIn").onclick=()=>viewer?.zoom(1.3);
 byId("zoomOut").onclick=()=>viewer?.zoom(1/1.3);
 byId("zoomReset").onclick=()=>{setFocusPicking(false);viewer?.camera();};
@@ -908,6 +982,8 @@ function focusGeometry(id){
     case "wingA": outline=north;top=setting("podium")+17*setting("northFloor")+Math.max(setting("parapet"),setting("headroom"),setting("tank"));break;
     case "wingB": outline=west;top=setting("podium")+17*setting("westFloor")+Math.max(setting("parapet"),setting("headroom"));break;
     case "courtyard": outline=courtOutline;base=top=setting("court");break;
+    case "roofA": outline=north;base=setting("podium")+17*setting("northFloor");top=base+Math.max(setting("parapet"),setting("headroom"),setting("tank"));break;
+    case "roofB": outline=west;base=setting("podium")+17*setting("westFloor");top=base+Math.max(setting("parapet"),setting("headroom"));break;
     case "stp": {
       if(!byId("stpOn").checked)return null;
       const stp=buildStp();outline=stp.parcel;top=Math.max(...stp.parts.map(part=>part.top));break;
@@ -927,6 +1003,7 @@ function chooseObject(fit){
   const target=focusGeometry(field.value),name=field.selectedOptions[0].textContent;
   if(!target){setFocusPicking(false,name+" is turned off. Enable it first to inspect it.");return;}
   if(!viewer?.focusObject(target,fit))return;
+  byId("viewOptions").open=false;
   setFocusPicking(false,fit?name+" fits in the display.":name+" is centered at the current zoom.");
 }
 byId("centerObject").onclick=()=>chooseObject(false);
@@ -1216,8 +1293,10 @@ function create3D(T,OrbitControls,canvas,context){
   function draw(){
     keepCameraAboveGround();
     const zoomLevel=camera.zoom;
+    controls.panSpeed=1/zoomLevel;
+    refreshSunGuide();
     const closePreset=["pool","roof","amenities"].includes(byId("camera").value);
-    const showLabels=!framedCloseUp&&!closePreset&&zoomLevel<hideLabelsAt;
+    const showLabels=byId("mapLabelsOn").checked&&!framedCloseUp&&!closePreset&&zoomLevel<hideLabelsAt;
     host.dataset.labels=showLabels?"visible":"hidden";
     for(const child of group.children)if(child.isSprite)child.visible=showLabels;
     showZoom(zoomLevel,zoomLevel<=minDetailZoom,zoomLevel>=maxDetailZoom);
@@ -1260,24 +1339,45 @@ function create3D(T,OrbitControls,canvas,context){
       controls.target.set(targetX,courtyard+3,targetZ);
     }
     else if(selected==="roof"){
-      const [x,z]=rotatePoint(planPoint([680,355]));
-      const [targetX,targetZ]=rotatePoint(planPoint([480,650]));
-      camera.position.set(x,roof+2.2,z);
-      controls.target.set(targetX,roof-1,targetZ);
+      const [x,z]=rotatePoint(planPoint([660,340]));
+      camera.position.set(x+26,roof+34,z+31);
+      controls.target.set(x,roof+1,z);
     }
     else {camera.position.set(94+focusX,east.length||stp?160:110,(east.length||stp?205:120)+focusZ);controls.target.set(focusX,18,focusZ);}
     controls.update();draw();
   }
   function interaction(){
-    const pan=byId("panView").checked||byId("camera").value==="plan";
-    controls.enableRotate=!pan;
-    controls.mouseButtons.LEFT=pan?T.MOUSE.PAN:T.MOUSE.ROTATE;
-    controls.touches.ONE=pan?T.TOUCH.PAN:T.TOUCH.ROTATE;
+    const plan=byId("camera").value==="plan", orbit=byId("panView").checked&&!plan;
+    controls.enableRotate=!plan;
+    controls.mouseButtons.LEFT=orbit?T.MOUSE.ROTATE:T.MOUSE.PAN;
+    controls.mouseButtons.RIGHT=orbit||plan?T.MOUSE.PAN:T.MOUSE.ROTATE;
+    controls.touches.ONE=orbit?T.TOUCH.ROTATE:T.TOUCH.PAN;
     controls.touches.TWO=T.TOUCH.DOLLY_PAN;
   }
-  function zoom(factor){
-    camera.zoom=T.MathUtils.clamp(camera.zoom*factor,minDetailZoom,maxDetailZoom);
+  function zoom(factor,point){
+    const next=T.MathUtils.clamp(camera.zoom*factor,minDetailZoom,maxDetailZoom);
+    if(next===camera.zoom)return;
+    let before=null;
+    const plane=new T.Plane(new T.Vector3(0,1,0),-Math.max(0,controls.target.y));
+    if(point){
+      focusNdc.set(2*point[0]/host.clientWidth-1,1-2*point[1]/host.clientHeight);
+      focusRay.setFromCamera(focusNdc,camera);
+      if(Math.abs(focusRay.ray.direction.y)>.12)before=focusRay.ray.intersectPlane(plane,new T.Vector3());
+    }
+    camera.zoom=next;
     camera.updateProjectionMatrix();
+    if(before){
+      focusRay.setFromCamera(focusNdc,camera);
+      const after=focusRay.ray.intersectPlane(plane,new T.Vector3());
+      if(after){
+        const shift=before.sub(after);
+        shift.y=0;
+        shift.clampLength(0,18);
+        camera.position.add(shift);
+        controls.target.add(shift);
+        camera.updateMatrixWorld();
+      }
+    }
     draw();
   }
   // Keep the camera outside the scene. Pinches and wheel events change its
@@ -1285,7 +1385,8 @@ function create3D(T,OrbitControls,canvas,context){
   const viewCanvas=renderer.domElement;
   viewCanvas.addEventListener("wheel",event=>{
     event.preventDefault();
-    if(!pickingFocus)zoom(event.deltaY<0?1.15:1/1.15);
+    const box=viewCanvas.getBoundingClientRect();
+    if(!pickingFocus)zoom(event.deltaY<0?1.15:1/1.15,[event.clientX-box.left,event.clientY-box.top]);
   },{passive:false});
   let pinchDistance=0;
   const measurePinch=touches=>touches.length===2
@@ -1293,7 +1394,10 @@ function create3D(T,OrbitControls,canvas,context){
   viewCanvas.addEventListener("touchstart",event=>{pinchDistance=measurePinch(event.touches);},{passive:true});
   viewCanvas.addEventListener("touchmove",event=>{
     const next=measurePinch(event.touches);
-    if(!pickingFocus&&pinchDistance>0&&next>0)zoom(next/pinchDistance);
+    if(!pickingFocus&&pinchDistance>0&&next>0){
+      const [a,b]=event.touches,box=viewCanvas.getBoundingClientRect();
+      zoom(next/pinchDistance,[(a.clientX+b.clientX)/2-box.left,(a.clientY+b.clientY)/2-box.top]);
+    }
     pinchDistance=next;
   },{passive:true});
   for(const event of ["touchend","touchcancel"]){
@@ -1340,24 +1444,43 @@ function create3D(T,OrbitControls,canvas,context){
     controls.update();draw();
     return true;
   }
-  function sunPath(){
-    clear(pathGroup);
-    if(!byId("path").checked)return;
-    const points=[];
-    for(let t=0;t<1440;t+=8){
-      const s=solar(day(),t);
-      if(s.up>=0)points.push(new T.Vector3(s.east*82,s.up*82+1,s.south*82));
-    }
-    pathGroup.add(new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:"#ce830d"})));
-    const ring=Array.from({length:97},(_,i)=>new T.Vector3(Math.sin(i*Math.PI/48)*82,.18,Math.cos(i*Math.PI/48)*82));
-    pathGroup.add(new T.Line(new T.BufferGeometry().setFromPoints(ring),new T.LineBasicMaterial({color:"#668a7a"})));
-  }
+  const guideRadius=82;
+  let sunGuideKey="";
   const sunMarker=new T.Mesh(new T.SphereGeometry(2,16,10),new T.MeshBasicMaterial({color:"#ffad18"}));
   scene.add(sunMarker);
-  function update(s,changed){
-    if(changed)sunPath();
-    sunMarker.visible=s.up>0&&byId("path").checked;
-    sunMarker.position.set(s.east*82,s.up*82+1,s.south*82);
+  function refreshSunGuide(){
+    const podium=setting("podium"),aRoof=podium+17*setting("northFloor"),bRoof=podium+17*setting("westFloor");
+    const atRoof=byId("camera").value==="roof"||controls.target.y>=Math.min(aRoof,bRoof)-.3;
+    const aCenter=rotatePoint(centerOf(north)),bCenter=rotatePoint(centerOf(west));
+    const dist=([x,z])=>Math.hypot(x-controls.target.x,z-controls.target.z);
+    const wingA=dist(aCenter)<=dist(bCenter);
+    const center=wingA?aCenter:bCenter;
+    const anchor=atRoof?new T.Vector3(center[0],(wingA?aRoof:bRoof)+.5,center[1]):new T.Vector3(0,1,0);
+    const enabled=byId("path").checked;
+    const key=[day(),enabled,anchor.x,anchor.y,anchor.z].join("/");
+    const pos=s=>new T.Vector3(s.east,s.up,s.south).multiplyScalar(guideRadius).add(anchor);
+    if(key!==sunGuideKey){
+      sunGuideKey=key;
+      clear(pathGroup);
+      if(enabled){
+        const points=[];
+        for(let t=0;t<1440;t+=8){
+          const sample=solar(day(),t);
+          if(sample.up>=0)points.push(pos(sample));
+        }
+        pathGroup.add(new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:"#ce830d"})));
+        const ring=Array.from({length:97},(_,i)=>pos({east:Math.sin(i*Math.PI/48),up:0,south:Math.cos(i*Math.PI/48)}));
+        pathGroup.add(new T.Line(new T.BufferGeometry().setFromPoints(ring),new T.LineBasicMaterial({color:"#668a7a"})));
+      }
+    }
+    const sun=solar(day(),minutes());
+    sunMarker.visible=enabled&&sun.up>0;
+    sunMarker.position.copy(pos(sun));
+    const indicator=byId("roofSun");
+    indicator.hidden=!atRoof||!enabled;
+    if(!indicator.hidden)indicator.textContent=sun.up>0?"Sun "+sun.elevation.toFixed(1)+"° above horizon · "+sun.azimuth.toFixed(0)+"°":"Sun below horizon";
+  }
+  function update(s){
     sunLight.visible=s.up>0;
     fill.intensity=s.up>0?1.45:.75;
     if(s.up>0){
@@ -1393,10 +1516,13 @@ function createFallback(reason){
   host.prepend(canvas);
   byId("mode").textContent="2D preview";
   byId("northNeedle").style.transform="rotate(0rad)";
-  byId("viewerStatus").textContent=reason+" Drag to pan. Pinch or use + and − to zoom. Scene labels hide as you zoom in.";
+  byId("roofSun").hidden=true;
+  byId("viewerStatus").textContent="2D view. Drag to pan. Pinch or use + and − to zoom.";
+  byId("viewerDetail").textContent=reason;
+  byId("viewerDetail").hidden=false;
   byId("camera").value="plan";
   byId("camera").disabled=true;
-  byId("panView").checked=true;
+  byId("panView").checked=false;
   byId("panView").disabled=true;
   let planarZoom=1,panX=0,panY=0,amenitiesFocused=false,overview;
   const maxZoom=maxDetailZoom;
@@ -1447,9 +1573,10 @@ function createFallback(reason){
     const minX=Math.min(...visible.map(([x])=>x))-9,maxX=Math.max(...visible.map(([x])=>x))+9;
     const minZ=Math.min(...visible.map(([,z])=>z))-7,maxZ=Math.max(...visible.map(([,z])=>z))+7;
     if(!w||!h)return;
-    const fit=Math.min((w-22)/(maxX-minX),(h-76)/(maxZ-minZ));
+    const topInset=70;
+    const fit=Math.min((w-22)/(maxX-minX),Math.max(1,h-topInset-33)/(maxZ-minZ));
     const k=fit*planarZoom;
-    const startX=(w-(maxX-minX)*fit)/2-minX*fit,startZ=43-minZ*fit;
+    const startX=(w-(maxX-minX)*fit)/2-minX*fit,startZ=topInset-minZ*fit;
     if(overview&&(overview.w!==w||overview.h!==h)&&(planarZoom!==1||panX||panY)){
       // Keep the same point at the center when entering or leaving full screen.
       const centerX=(overview.w/2-overview.startX-panX/planarZoom)/overview.fit;
@@ -1459,7 +1586,7 @@ function createFallback(reason){
     }
     overview={fit,startX,startZ,w,h};
     const ox=w/2+(startX-w/2)*planarZoom+panX,oz=h/2+(startZ-h/2)*planarZoom+panY;
-    const showLabels=!amenitiesFocused&&planarZoom<hideLabelsAt;
+    const showLabels=byId("mapLabelsOn").checked&&!amenitiesFocused&&planarZoom<hideLabelsAt;
     host.dataset.labels=showLabels?"visible":"hidden";
     showZoom(planarZoom,planarZoom<=minDetailZoom,planarZoom>=maxZoom);
     const a=rotationDelta(),cos=Math.cos(a),sin=Math.sin(a);
@@ -1537,7 +1664,8 @@ function createFallback(reason){
     ctx.font="600 11px system-ui";
     ctx.textBaseline="middle";
     const badgeWidth=Math.min(w,byId("mode").offsetWidth+18);
-    const placed=[[0,0,w,35],[0,0,badgeWidth,43],[w-69,0,w,71],[0,h-26,w,h]];
+    const playbackWidth=Math.min(w,byId("viewPlayback").offsetWidth+15);
+    const placed=[[0,0,playbackWidth,67],[w-69,0,w,71],[0,h-61,badgeWidth,h],[0,h-26,w,h],[Math.max(0,w-220),h-60,w,h]];
     const projectedPoint=p=>{const [x,z]=rotatePoint(p);return [ox+x*k,oz+z*k];};
     const stpEdges=stp?stp.parcel.map((p,i)=>[projectedPoint(p),projectedPoint(stp.parcel[(i+1)%stp.parcel.length])]):[];
     function overlaps(a,b){return a[0]<b[2]+3&&a[2]+3>b[0]&&a[1]<b[3]+3&&a[3]+3>b[1];}
@@ -1802,7 +1930,7 @@ byId("clearUnderlay").onclick=()=>{
 };
 for(const id of ["underlayWidth","underlayEast","underlaySouth","underlayOpacity"])byId(id).onchange=refreshUnderlay;
 
-const scenarioIds=["time","date","siteRotation","path","camera","future","trees","clubScenario","stpOn","stpPosition","eastOn","eastMatch","eastRoof",
+const scenarioIds=["time","date","siteRotation","path","mapLabelsOn","camera","future","trees","clubScenario","stpOn","stpPosition","eastOn","eastMatch","eastRoof",
   "scanTarget","roofWing","roofBuffer","solarCapacity","baselineYield",
   ...Object.values(fieldGroups).flat().map(field=>field[0]),...stpInputs.map(a=>a[0]),...eastInputs.map(a=>a[0])];
 function scenarioValues(){
@@ -1871,7 +1999,8 @@ async function startViewer(){
       viewer=createFallback("The browser lost its WebGL graphics context. Reload to try 3D again.");
       update(true);
     },{once:true});
-    byId("viewerStatus").textContent="Pinch or use + and − to zoom. Enable Drag to pan to move horizontally across the site. Scene labels hide as you zoom in.";
+  byId("viewerStatus").textContent="Drag to pan. Pinch or use + and − to zoom.";
+  byId("viewerDetail").hidden=true;
     return result;
   }catch(error){
     canvas.remove();
