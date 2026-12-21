@@ -57,6 +57,17 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 .stp-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.stp-table th,.stp-table td{padding:4px;border-bottom:1px solid #dce8e0}
 .stp-legend{display:flex;flex-wrap:wrap;gap:6px 16px}.stp-legend span::before{content:"";display:inline-block;width:16px;height:10px;margin-right:5px;border:1px solid #527669;background:#285648}
 .stp-legend .estimated::before{border:2px dashed #2e777d;background:#e5f4f1}.stp-legend .shadow-key::before{background:#637c91;border-color:#637c91}.stp-legend .east-key::before{background:#d9b274;border:2px dashed #98632e}
+
+.analysis-controls{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.analysis-controls label{display:grid;gap:3px;font-size:14px;min-width:0}
+.analysis-controls input,.analysis-controls select{max-width:100%;min-height:44px;font:inherit}
+.analysis-controls input[type=number]{width:8rem}.analysis-controls input[type=file]{width:min(100%,22rem)}
+#roofMap{max-width:540px;margin-top:8px}#roofMap svg{display:block;width:100%;max-height:340px;background:#f2f6f1;border-radius:8px}
+.scan-row{display:grid;grid-template-columns:2.6em 1fr 4.8em;align-items:center;gap:6px;font-size:13px;margin:3px 0}
+.scan-row span:last-child{text-align:right}.scan-track{height:10px;background:#e0ebe3;border-radius:5px;overflow:hidden}
+.scan-track i{display:block;height:100%;background:#32846b}
+#scenarioUrl{display:block;width:100%;font:inherit;margin:8px 0;padding:6px}
+@media(max-width:440px){.fields input{font-size:16px}}
 </style>
 </head>
 <body><main>
@@ -160,6 +171,50 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <label class="check"><input type="checkbox" id="clubScenario"> Show illustrative 5 m clubhouse</label><p class="note">Off by default to match the current open field beside the pool.</p>
 <label class="check"><input type="checkbox" id="trees"> Show tree canopies</label>
 </details>
+
+<details id="annualSection"><summary>Annual Shade Scan</summary>
+<p class="note">Scan every day of 2026 in 30-minute steps. Results average sampled points over the selected surface using the current buildings, rotation and scenarios.</p>
+<div class="analysis-controls">
+<label for="scanTarget">Surface<select id="scanTarget"><option value="wingA">Wing A terrace</option><option value="wingB">Wing B terrace</option><option value="pool">Pool</option><option value="garden">Garden</option><option value="court">Multi-use court</option><option value="courtyard">Courtyard</option></select></label>
+<button id="runScan" type="button">Run annual scan</button>
+</div>
+<p id="scanStatus" role="status" class="note">Choose a surface, then run the scan.</p>
+<div id="scanChart"></div>
+</details>
+<details id="roofSection"><summary>Rooftop Solar Layout &amp; Keep-Out Zones</summary>
+<p class="note">Concept plan. Blue cells mark roof area outside the model’s edge and equipment buffers. Confirm dimensions, access routes and clearances on site before designing an installation.</p>
+<div class="analysis-controls">
+<label for="roofWing">Roof<select id="roofWing"><option value="wingA">Wing A</option><option value="wingB">Wing B</option></select></label>
+<label for="roofBuffer">Edge and equipment buffer (m)<input id="roofBuffer" type="number" min="0" max="5" step=".25" value="1"></label>
+</div>
+<p class="note" id="roofSummary"></p><div id="roofMap"></div>
+</details>
+<details id="underlaySection"><summary>Satellite Reference Underlay</summary>
+<p class="note">Upload a north-up image for the 2D preview and 3D ground. It stays on this device. Adjust width and center to align it with the plan; the image does not affect shading.</p>
+<div class="analysis-controls">
+<label for="underlayFile">Reference image<input id="underlayFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label for="underlayWidth">Width (m)<input id="underlayWidth" type="number" min="20" max="600" value="220"></label>
+<label for="underlayEast">Center shift east (m)<input id="underlayEast" type="number" min="-300" max="300" value="0"></label>
+<label for="underlaySouth">Center shift south (m)<input id="underlaySouth" type="number" min="-300" max="300" value="0"></label>
+<label for="underlayOpacity">Opacity (%)<input id="underlayOpacity" type="number" min="0" max="100" value="40"></label>
+<button type="button" id="clearUnderlay">Remove image</button>
+</div><p class="note" id="underlayStatus" role="status">No reference image loaded.</p>
+</details>
+<details id="shareSection"><summary>Shareable Scenario URL</summary>
+<p class="note">Share the current date, time, rotation, building heights, scenario toggles and analysis settings. Local images and camera position are excluded.</p>
+<button type="button" id="makeScenarioUrl">Create and copy link</button>
+<input id="scenarioUrl" type="url" aria-label="Scenario link" readonly hidden>
+<p class="note" id="shareStatus" role="status"></p>
+</details>
+<details id="yieldSection"><summary>Indicative Solar Yield</summary>
+<p class="note">Enter an unshaded annual yield from a solar calculator or installer. A current Wing A or B annual scan applies a direct-sun shade factor. Without a current roof scan, the value is unshaded. This estimate excludes weather, wiring, soiling and system losses unless already included in your baseline.</p>
+<div class="analysis-controls">
+<label for="solarCapacity">System size (kWp)<input id="solarCapacity" type="number" min="0" max="1000" step=".1" value="5"></label>
+<label for="baselineYield">Unshaded baseline (kWh/kWp/year)<input id="baselineYield" type="number" min="0" max="3000" step="50" placeholder="Enter baseline"></label>
+</div>
+<p id="yieldResult" role="status"></p>
+</details>
+
 <details><summary>Model assumptions and sources</summary>
 <p><b>From the layout scan:</b> Wing A, B and C outlines, plot boundary, pool and ramp footprint. Both the east and south sides have 18 m DP roads. The northern neighbour is modeled parallel to the northern plot boundary at an approximate offset. Scale uses the 86.01 m top boundary. The editable drawing rotation is clockwise from page-up. It defaults to the supplied 21° mobile field reading. The 35° brochure preset follows the printed north arrow, which points left of page-up. Both angles are approximate. Scan distortion and the hand-traced outlines limit precision. The open area is marked +0.00 m near the courtyard. The pool surface defaults to that datum as an estimate.</p><p><b>Current site conditions:</b> The multi-use court is shown beside the south compound wall. The garden sits between the pool and the court. Both are ground-level surfaces with approximate outlines.</p><p><b>Estimated:</b> Absolute position of the plan relative to the aerial imagery, rooftop structures, gate, separate water level and neighbouring massing. The ramp shows its plan footprint.</p><p><b>From the supplied schematic section:</b> A and B each have 17 residential floors. The section shows +0.00 m parking, +3.00 m and +6.00 m podium levels, and +9.00 m at the first residential level. The modeled residential stack is 17 × 2.90 m = 49.30 m, giving a +58.30 m terrace datum. C is marked parking + 7 floors and its main block dimension is read as 23.50 m from the scan. Overhead tanks are shown. The modeled rooftop dimensions and placements still use estimates.</p><p><b>Measured:</b> no site survey. Plan geometry is traced from the scan and has not been checked against a survey.</p>
 <p><b>Solar position:</b> 18.6488069° N, 73.7281116° E, from the original map link. The approximate <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA equations</a> use local IST and 2026 dates. The 10 m reference gives theoretical shadow length on level ground. The 3D scene models direct sun and sky fill. Very long shadows can extend beyond the scene.</p>
@@ -315,7 +370,7 @@ const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing
 const existingNorth=strip(planPoint([65,2]),planPoint([801,-38]),21);
 const rect = (x,z,w,d) => [[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const fieldGroups = {
-  levels: [["podium","Residential base (m)",9,20],["westFloor","Wing B slab to slab (m)",2.9,6],["northFloor","Wing A slab to slab (m)",2.9,6],["parapet","Parapet (m)",1.2,4],["headroom","Lift / stair bulkhead (m)",4,10],["tank","Water tank above terrace (m)",4.5,10],["wingC","C main block (m)",23.5,60],["court","Courtyard level (m)",0,20],["poolLevel","Pool surface level (m)",0,20]],
+  levels: [["podium","Residential base (m)",9,20],["westFloor","Wing B slab (m)",2.9,6],["northFloor","Wing A slab (m)",2.9,6],["parapet","Parapet (m)",1.2,4],["headroom","Lift / stair bulkhead (m)",4,10],["tank","Tank above roof (m)",4.5,10],["wingC","C main block (m)",23.5,60],["court","Courtyard level (m)",0,20],["poolLevel","Pool surface level (m)",0,20]],
   nearby: [["nearN","North block (m)",35,120],["nearE","East test block (m)",0,120],["nearS","South test block (m)",0,120],["nearW","West test block (m)",0,120],["futureHeight","Future SE tower (m)",60,140]]
 };
 for(const [group,fields] of Object.entries(fieldGroups)){
@@ -894,6 +949,8 @@ function create3D(T,OrbitControls,canvas,context){
   const camera=new T.PerspectiveCamera(48,1,.15,950);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableZoom=false;
+  controls.screenSpacePanning=false;
+  controls.enableDamping=false;
   controls.maxPolarAngle=Math.PI*.495;
   controls.minDistance=1.2;
   controls.maxDistance=650;
@@ -979,6 +1036,22 @@ function create3D(T,OrbitControls,canvas,context){
     const sprite=new T.Sprite(new T.SpriteMaterial({map:texture}));
     sprite.position.set(x,y,z);const labelWidth=text.length>20?31:18;sprite.scale.set(labelWidth,labelWidth/4,1);group.add(sprite);
   }
+  function drawUnderlay3D(){
+    const reference=underlayPlacement();
+    if(!reference||!reference.opacity)return;
+    const texture=new T.Texture(reference.image);
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.needsUpdate=true;
+    const mesh=new T.Mesh(new T.PlaneGeometry(reference.width,reference.height),new T.MeshBasicMaterial({
+      map:texture,transparent:true,opacity:reference.opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+    }));
+    mesh.rotation.order="YXZ";
+    mesh.rotation.set(-Math.PI/2,rotationDelta(),0);
+    mesh.position.set(reference.x,.11,reference.z);
+    mesh.userData.skipFocus=true;
+    mesh.userData.referenceUnderlay=true;
+    group.add(mesh);
+  }
   function rebuild(){
     clear(group);
     const podium=setting("podium"), courtyard=setting("court"), water=setting("poolLevel");
@@ -995,6 +1068,7 @@ function create3D(T,OrbitControls,canvas,context){
     surface(garden,.05,gardenColor);
     surface(court,.05,courtColor);
     for(const stripe of courtStripes)surface(stripe,.055,courtStripeColor);
+    drawUnderlay3D();
     for(const outline of [west,north])slab(outline,0,podium,"#aaa18f");
     for(const elevation of [3,6]){
       if(elevation>=podium)continue;
@@ -1095,13 +1169,28 @@ function create3D(T,OrbitControls,canvas,context){
     const [x,z]=rotatePoint([0,0]);
     group.rotation.y=-rotationDelta();
     group.position.set(x,0,z);
+    for(const child of group.children)if(child.userData.referenceUnderlay)child.rotation.y=rotationDelta();
     group.updateMatrixWorld(true);
   }
   function reorient(){
     applySiteRotation();
     if(["pool","roof","amenities"].includes(byId("camera").value))chooseCamera();
   }
+  function keepCameraAboveGround(){
+    // Translate camera and target together so clamping never changes the view angle.
+    const target=controls.target;
+    const shiftX=T.MathUtils.clamp(target.x,-150,220)-target.x;
+    const shiftZ=T.MathUtils.clamp(target.z,-150,245)-target.z;
+    const shiftY=Math.max(0,.7-camera.position.y,-target.y);
+    if(shiftX||shiftY||shiftZ){
+      const correction=new T.Vector3(shiftX,shiftY,shiftZ);
+      target.add(correction);
+      camera.position.add(correction);
+      camera.updateMatrixWorld(true);
+    }
+  }
   function draw(){
+    keepCameraAboveGround();
     const zoomLevel=camera.zoom;
     const closePreset=["pool","roof","amenities"].includes(byId("camera").value);
     const showLabels=!framedCloseUp&&!closePreset&&zoomLevel<hideLabelsAt;
@@ -1263,7 +1352,12 @@ function create3D(T,OrbitControls,canvas,context){
     }
     draw();
   }
-  controls.addEventListener("change",draw);
+  let interactionFrame=0;
+  controls.addEventListener("change",()=>{
+    keepCameraAboveGround();
+    if(interactionFrame)return;
+    interactionFrame=requestAnimationFrame(()=>{interactionFrame=0;draw();});
+  });
   rebuild();chooseCamera();resize();
   new ResizeObserver(resize).observe(host);
   byId("mode").textContent="3D";
@@ -1355,6 +1449,15 @@ function createFallback(reason){
     poly(site,"#eee2cf");poly(openSpace,"#bac7a2");poly(rampOutline,"#b6ac9f");poly(pool,"#79b9c2");
     poly(garden,gardenColor);poly(court,courtColor);
     for(const stripe of courtStripes)poly(stripe,courtStripeColor);
+    const reference=underlayPlacement();
+    if(reference&&reference.opacity){
+      ctx.save();
+      ctx.translate(reference.x,reference.z);
+      ctx.rotate(-rotationDelta());
+      ctx.globalAlpha=reference.opacity;
+      ctx.drawImage(reference.image,-reference.width/2,-reference.height/2,reference.width,reference.height);
+      ctx.restore();
+    }
     if(stp)poly(stp.parcel,stpParcelColor);
     const sceneMasses=masses();
     if(sun.up>0){
@@ -1408,16 +1511,20 @@ function createFallback(reason){
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.font="600 11px system-ui";
     ctx.textBaseline="middle";
-    const placed=[[0,0,w,28],[w-69,0,w,71],[0,h-24,w,h]];
-    function overlaps(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
-    function tag(text,x,z,color="#17392f"){
+    const badgeWidth=Math.min(w,byId("mode").offsetWidth+18);
+    const placed=[[0,0,w,35],[0,0,badgeWidth,43],[w-69,0,w,71],[0,h-26,w,h]];
+    const projectedPoint=p=>{const [x,z]=rotatePoint(p);return [ox+x*k,oz+z*k];};
+    const stpEdges=stp?stp.parcel.map((p,i)=>[projectedPoint(p),projectedPoint(stp.parcel[(i+1)%stp.parcel.length])]):[];
+    function overlaps(a,b){return a[0]<b[2]+3&&a[2]+3>b[0]&&a[1]<b[3]+3&&a[3]+3>b[1];}
+    function tag(text,x,z,color="#17392f",awayFromStpEdge=false){
       if(!showLabels)return;
       const [rx,rz]=rotatePoint([x,z]);
       const ax=ox+rx*k,ay=oz+rz*k,tw=ctx.measureText(text).width+10,th=17;
       const bounds=(a,b)=>[Math.max(3,Math.min(w-tw-3,a)),Math.max(28,Math.min(h-th-25,b))];
       const options=[[ax-tw/2,ay-th/2],[ax-tw/2,ay-24],[ax-tw/2,ay+9],[ax+7,ay-8],[ax-tw-7,ay-8]];
       for(let y=31;y<h-44;y+=19)for(const x of [5,w-tw-5,(w-tw)/2])options.push([x,y]);
-      const box=options.map(p=>bounds(...p)).map(([x,y])=>[x,y,x+tw,y+th]).find(b=>!placed.some(t=>overlaps(b,t)));
+      const touchesStp=b=>awayFromStpEdge&&stpEdges.some(([[x,z],[bx,bz]])=>overlaps(b,[Math.min(x,bx),Math.min(z,bz),Math.max(x,bx),Math.max(z,bz)]));
+      const box=options.map(p=>bounds(...p)).map(([x,y])=>[x,y,x+tw,y+th]).find(b=>!placed.some(t=>overlaps(b,t))&&!touchesStp(b));
       if(!box)return;
       placed.push(box);
       const [bx,by,ex,ey]=box;
@@ -1431,7 +1538,7 @@ function createFallback(reason){
     if(stp){
       const [x,z]=centerOf(stp.parcel);tag(stpLabel,x,z,stpOutlineColor);
       const [gapX,gapZ]=centerOf(stp.marginLine);
-      tag("Road margin "+stp.roadMargin.toFixed(2)+" m",gapX,gapZ,stpOutlineColor);
+      tag("Road margin "+stp.roadMargin.toFixed(2)+" m",gapX,gapZ,stpOutlineColor,true);
     }
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
@@ -1496,6 +1603,226 @@ function loadModules(){
     ]),5000);
   });
 }
+
+const analysisDate=new Intl.DateTimeFormat("en-GB",{month:"short",timeZone:"UTC"});
+const roofLevels=()=>({wingA:setting("podium")+17*setting("northFloor"),wingB:setting("podium")+17*setting("westFloor")});
+function roofData(id){
+  const outline=id==="wingA"?north:west,level=roofLevels()[id];
+  const obstacles=masses().filter(m=>m.base===level&&m.top>level&&m.outline.some(p=>inside(p,outline)));
+  return {outline,level,obstacles};
+}
+function boundsOf(points){
+  const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+  return [Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];
+}
+function edgeDistance(point,outline){
+  let distance=Infinity;
+  outline.forEach(([x,z],i)=>{
+    const [nx,nz]=outline[(i+1)%outline.length],dx=nx-x,dz=nz-z;
+    const t=Math.max(0,Math.min(1,((point[0]-x)*dx+(point[1]-z)*dz)/(dx*dx+dz*dz||1)));
+    distance=Math.min(distance,Math.hypot(point[0]-x-dx*t,point[1]-z-dz*t));
+  });
+  return distance;
+}
+function usableRoofPoint(p,roof,buffer){
+  return inside(p,roof.outline)&&edgeDistance(p,roof.outline)>=buffer&&
+    !roof.obstacles.some(m=>inside(p,m.outline)||edgeDistance(p,m.outline)<buffer);
+}
+function drawRoof(){
+  const id=byId("roofWing").value,roof=roofData(id),buffer=setting("roofBuffer");
+  const [l,r,t,b]=boundsOf(roof.outline);
+  const pts=p=>p.map(v=>v.join(",")).join(" ");
+  const poly=(p,fill,stroke="none",width=0)=>'<polygon points="'+pts(p)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+  let cells="",count=0;
+  for(let x=l;x<r-1;x+=1)for(let z=t;z<b-1;z+=1){
+    const corners=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]];
+    if(!corners.every(p=>usableRoofPoint(p,roof,buffer)))continue;
+    count++;
+    cells+=poly(corners,"#357daf","#eef5fb",.07);
+  }
+  const clip='<defs><clipPath id="roofClip">'+poly(roof.outline,"white")+'</clipPath></defs>';
+  const exclusions=roof.obstacles.map(m=>poly(m.outline,"#b4654c","#b4654c",2*buffer)).join("");
+  byId("roofMap").innerHTML='<svg viewBox="'+[l-2,t-2,r-l+4,b-t+4].join(" ")+'" role="img" aria-label="Roof concept plan with blue available grid cells and red keep-out areas">'+clip+poly(roof.outline,"#dce7dd","#59786c",.2)+'<g clip-path="url(#roofClip)">'+poly(roof.outline,"none","#e5ac77",2*buffer)+cells+exclusions+'</g></svg>';
+  byId("roofSummary").textContent=count+" m² of eligible 1 m grid cells (approximate). Blue: candidate area. Red: equipment and buffer. Tan: edge buffer.";
+}
+function parapetMasses(outline,base){
+  const depth=.13,top=base+setting("parapet");
+  if(top<=base)return [];
+  return outline.map(([x,z],i)=>{
+    const [bx,bz]=outline[(i+1)%outline.length],dx=bx-x,dz=bz-z,len=Math.hypot(dx,dz)||1;
+    const ox=-dz*depth/len,oz=dx*depth/len;
+    return {outline:[[x+ox,z+oz],[bx+ox,bz+oz],[bx-ox,bz-oz],[x-ox,z-oz]],base,top};
+  });
+}
+function scanInput(){
+  const id=byId("scanTarget").value,roof=["wingA","wingB"].includes(id)?roofData(id):null;
+  const outline=roof?.outline??{pool,garden,court,courtyard:courtOutline}[id];
+  const elevation=roof?.level??(id==="pool"?setting("poolLevel"):id==="courtyard"?setting("court"):0);
+  const [l,r,t,b]=boundsOf(outline),points=[];
+  for(let x=0;x<7;x++)for(let z=0;z<7;z++){
+    const p=[l+(x+.5)*(r-l)/7,t+(z+.5)*(b-t)/7];
+    if(roof?usableRoofPoint(p,roof,setting("roofBuffer")):inside(p,outline))points.push(p);
+  }
+  const sample=points.filter((_,i)=>i%Math.max(1,Math.ceil(points.length/12))===0);
+  const levels=roofLevels();
+  const casters=[...masses(),...parapetMasses(north,levels.wingA),...parapetMasses(west,levels.wingB)]
+    .filter(m=>m.top>elevation+.04).map(m=>({...m,extent:boundsOf(m.outline)}));
+  const key=JSON.stringify([id,siteRotation(),elevation,sample,casters.map(m=>[m.base,m.top,m.outline])]);
+  return {id,elevation,sample,casters,key};
+}
+function segmentHitsPolygon(x,z,bx,bz,m){
+  const [l,r,t,b]=m.extent;
+  if(Math.max(x,bx)<l||Math.min(x,bx)>r||Math.max(z,bz)<t||Math.min(z,bz)>b)return false;
+  if(inside([x,z],m.outline)||inside([bx,bz],m.outline))return true;
+  const dx=bx-x,dz=bz-z;
+  return m.outline.some(([ax,az],i)=>{
+    const [ex,ez]=m.outline[(i+1)%m.outline.length],ux=ex-ax,uz=ez-az,det=dx*uz-dz*ux;
+    if(Math.abs(det)<1e-9)return false;
+    const px=ax-x,pz=az-z,s=(px*uz-pz*ux)/det,v=(px*dz-pz*dx)/det;
+    return s>=0&&s<=1&&v>=0&&v<=1;
+  });
+}
+function shadedSample([x,z],elevation,sun,casters){
+  return casters.some(m=>{
+    const start=Math.max(.02,(m.base-elevation)/sun.up),end=(m.top-elevation)/sun.up;
+    if(end<=start)return false;
+    return segmentHitsPolygon(x+sun.east*start,z+sun.south*start,x+sun.east*end,z+sun.south*end,m);
+  });
+}
+let scanResult=null,scanRunning=false,scanKey=null;
+const energyFormat=new Intl.NumberFormat("en-IN",{maximumFractionDigits:0});
+function renderYield(){
+  const baseline=setting("baselineYield"),capacity=setting("solarCapacity");
+  if(!baseline||!capacity){byId("yieldResult").textContent="Enter an unshaded annual baseline and system size to calculate a yield estimate.";return;}
+  const usable=scanResult&&scanResult.key===scanKey&&scanResult.id.startsWith("wing");
+  const factor=usable?scanResult.weighted:1;
+  byId("yieldResult").textContent=energyFormat.format(capacity*baseline*factor)+" kWh/year · "+
+    (usable?Math.round(factor*100)+"% of the entered baseline using the modeled roof's direct-sun factor.":"unshaded baseline; run a current roof scan to apply the shade factor.");
+}
+function invalidateScan(){
+  if(!scanResult&&!scanRunning)return;
+  scanKey=scanInput().key;
+  if(scanResult&&scanResult.key!==scanKey&&!scanRunning)byId("scanStatus").textContent="Settings changed. Run the scan again for the current scenario.";
+  renderYield();
+}
+byId("runScan").onclick=async()=>{
+  const input=scanInput();
+  scanKey=input.key;scanResult=null;scanRunning=true;renderYield();
+  const button=byId("runScan"),status=byId("scanStatus"),chart=byId("scanChart");
+  chart.replaceChildren();
+  if(!input.sample.length){status.textContent="No sampling points in this surface or buffer. Try a smaller roof buffer.";scanRunning=false;return;}
+  button.disabled=true;
+  const months=Array.from({length:12},()=>({days:0,hours:0}));
+  let total=0,weighted=0,possible=0;
+  try{
+    for(let d=1;d<=365;d++){
+      const month=months[new Date(utcStart+(d-1)*86400000).getUTCMonth()];
+      month.days++;
+      for(let minute=15;minute<1440;minute+=30){
+        const sun=sunInSite(solar(d,minute));
+        if(sun.up<=0)continue;
+        const lit=input.sample.reduce((sum,p)=>sum+Number(!shadedSample(p,input.elevation+.04,sun,input.casters)),0)/input.sample.length;
+        month.hours+=lit/2;total+=lit/2;weighted+=sun.up*lit;possible+=sun.up;
+      }
+      if(d%12===0){
+        status.textContent="Scanning "+d+" of 365 days…";
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if(scanKey!==input.key){status.textContent="Settings changed during the scan. Run it again.";return;}
+      }
+    }
+    scanResult={id:input.id,key:input.key,weighted:possible?weighted/possible:0};
+    status.textContent=(total/365).toFixed(1)+" direct-sun hours/day on average across "+input.sample.length+" locations. Includes modeled obstacles; excludes vegetation and cloud cover.";
+    chart.innerHTML=months.map((m,i)=>{
+      const value=m.hours/m.days;
+      const label=analysisDate.format(Date.UTC(year,i,1));
+      return '<div class="scan-row"><span>'+label+'</span><span class="scan-track"><i style="width:'+Math.min(100,100*value/14).toFixed(1)+'%"></i></span><span>'+value.toFixed(1)+' h/day</span></div>';
+    }).join("");
+  }finally{scanRunning=false;button.disabled=false;renderYield();}
+};
+for(const id of ["roofWing","roofBuffer"])byId(id).addEventListener("change",()=>{drawRoof();invalidateScan();});
+byId("scanTarget").addEventListener("change",invalidateScan);
+for(const id of ["solarCapacity","baselineYield"])byId(id).oninput=renderYield;
+
+let underlay=null,underlayGeneration=0;
+function underlayPlacement(){
+  if(!underlay)return null;
+  const width=setting("underlayWidth"),height=width*underlay.naturalHeight/underlay.naturalWidth;
+  const x=20+Number(byId("underlayEast").value||0),z=28+Number(byId("underlaySouth").value||0);
+  return {image:underlay,width,height,x,z,opacity:setting("underlayOpacity")/100};
+}
+function refreshUnderlay(){viewer?.rebuild();update();}
+byId("underlayFile").onchange=()=>{
+  const file=byId("underlayFile").files[0];
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>12*1024*1024){
+    byId("underlayStatus").textContent="Choose a PNG, JPEG or WebP up to 12 MB.";return;
+  }
+  const generation=++underlayGeneration,url=URL.createObjectURL(file),image=new Image();
+  image.onload=()=>{
+    URL.revokeObjectURL(url);
+    if(generation!==underlayGeneration)return;
+    underlay=image;
+    byId("underlayStatus").textContent=file.name+" is visible in the simulation. Use the offsets to align it.";
+    refreshUnderlay();
+  };
+  image.onerror=()=>{
+    URL.revokeObjectURL(url);
+    if(generation===underlayGeneration)byId("underlayStatus").textContent="This image could not be opened.";
+  };
+  image.src=url;
+};
+byId("clearUnderlay").onclick=()=>{
+  underlayGeneration++;underlay=null;byId("underlayFile").value="";
+  byId("underlayStatus").textContent="No reference image loaded.";refreshUnderlay();
+};
+for(const id of ["underlayWidth","underlayEast","underlaySouth","underlayOpacity"])byId(id).onchange=refreshUnderlay;
+
+const scenarioIds=["time","date","siteRotation","path","camera","future","trees","clubScenario","stpOn","stpPosition","eastOn","eastMatch","eastRoof",
+  "scanTarget","roofWing","roofBuffer","solarCapacity","baselineYield",
+  ...Object.values(fieldGroups).flat().map(field=>field[0]),...stpInputs.map(a=>a[0]),...eastInputs.map(a=>a[0])];
+function scenarioValues(){
+  return Object.fromEntries(scenarioIds.map(id=>{const field=byId(id);return [id,field.type==="checkbox"?field.checked:field.value];}));
+}
+function applySharedScenario(values){
+  if(!values||typeof values!=="object")return;
+  for(const id of scenarioIds){
+    if(!Object.hasOwn(values,id))continue;
+    const field=byId(id),value=values[id];
+    if(field.type==="checkbox"){if(typeof value==="boolean")field.checked=value;continue;}
+    if(field.tagName==="SELECT"){if([...field.options].some(o=>o.value===value))field.value=value;continue;}
+    if(value===""&&field.type==="number"){field.value="";continue;}
+    const n=Number(value);
+    if(Number.isFinite(n))field.value=Math.max(Number(field.min),Math.min(Number(field.max)||n,n));
+  }
+}
+try{
+  const shared=new URLSearchParams(location.hash.slice(1)).get("scenario");
+  if(shared&&shared.length<12000){
+    applySharedScenario(JSON.parse(shared));
+    updateRotation();update(true);
+  }
+}catch(error){byId("shareStatus").textContent="This link could not be restored.";}
+byId("makeScenarioUrl").onclick=async()=>{
+  const url=new URL(location.protocol==="file:"?"https://aquanothelp.github.io/Aryaban_Shadow/":location.href);
+  url.hash=new URLSearchParams({scenario:JSON.stringify(scenarioValues())}).toString();
+  const field=byId("scenarioUrl");field.value=url.href;field.hidden=false;
+  try{
+    await navigator.clipboard.writeText(url.href);
+    byId("shareStatus").textContent="Scenario link copied.";
+  }catch(error){
+    field.focus();field.select();
+    byId("shareStatus").textContent="Link ready. Copy it from the field.";
+  }
+};
+drawRoof();
+renderYield();
+document.querySelector("main").addEventListener("change",event=>{
+  if(!scenarioIds.includes(event.target.id)||["time","date","solarCapacity","baselineYield"].includes(event.target.id))return;
+  if(byId("roofSection").open)drawRoof();
+  invalidateScan();
+});
+byId("roofSection").addEventListener("toggle",()=>{if(byId("roofSection").open)drawRoof();});
+
 async function startViewer(){
   const canvas=document.createElement("canvas");
   let context;
@@ -1519,7 +1846,7 @@ async function startViewer(){
       viewer=createFallback("The browser lost its WebGL graphics context. Reload to try 3D again.");
       update(true);
     },{once:true});
-    byId("viewerStatus").textContent="Pinch or use + and − to zoom. Enable Drag to pan to move the view. Scene labels hide as you zoom in.";
+    byId("viewerStatus").textContent="Pinch or use + and − to zoom. Enable Drag to pan to move horizontally across the site. Scene labels hide as you zoom in.";
     return result;
   }catch(error){
     canvas.remove();
