@@ -41,7 +41,9 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <header><h1>Aryaban 3D shadow study</h1><p class="note">Kiwale, Pune · estimated site geometry · all times IST</p></header>
 <div class="status"><div><strong id="stamp">21 December · 12:30 IST</strong><small id="phase"></small></div><button id="play" type="button" aria-pressed="false">▶ Play day</button></div>
 <section class="controls" aria-label="Simulation time and date">
-<label for="time">Time of day</label><input class="slider" id="time" type="range" min="360" max="1140" step="5" value="750">
+<label for="time">Time of day</label><input class="slider" id="time" type="range" min="360" max="1140" step="1" value="750">
+<button type="button" id="mandirPhotoTime">Mandir photo time · 15:43 IST</button>
+<button type="button" id="refugePhotoTime">Refuge photo view · 15:46 IST</button>
 <div class="ends"><span>06:00</span><span>12:30</span><span>19:00</span></div>
 <label for="date">Day of year</label><input class="slider" id="date" type="range" min="1" max="365" value="355">
 <div class="ends"><span>January</span><span>December 2026</span></div>
@@ -57,7 +59,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 </div>
 <p class="note">The brochure arrow leans left of page-up. Rotate the drawing clockwise to bring that arrow to true north.</p>
 </section>
-<div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="pool">Courtyard / pool level</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label></div>
+<div class="viewer-tools"><label for="camera">View</label><select id="camera"><option value="iso">Isometric</option><option value="plan">North-up plan</option><option value="pool">Courtyard / pool level</option><option value="refuge">6th-floor refuge (approx.)</option><option value="roof">Terrace view</option></select><label class="check"><input id="path" type="checkbox" checked> Sun path</label></div>
 <div id="viewport" aria-label="Interactive shadow scene"><span id="mode">Loading 3D…</span><div id="compass" role="img" aria-label="True north compass"><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#17392f" font-size="13" font-weight="750">N</text><path d="M28 19 L36 43 L28 38 L20 43 Z" fill="#17644d"/></svg></div></div>
 <p class="note" id="viewerStatus" role="status"></p><p class="note" id="proof"></p>
 <div class="stp-legend note" aria-label="Map legend"><span>Plan-traced Aryaban</span><span class="estimated">Provisional STP parcel and massing</span><span class="shadow-key">STP shade in 2D</span><span class="east-key">Hypothetical east box and shade</span></div>
@@ -125,6 +127,7 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <p>Single HTML file. The 3D view loads a pinned Three.js version from jsDelivr or esm.sh and requires WebGL 2. The preview explains why 3D was unavailable and uses a ground-plane approximation.</p>
 </details>
 <p class="note">The compound wall follows the full plot perimeter at 1.50 m above grade. The model uses the section’s 0.70 m stone base (450 mm thick) and 0.80 m upper masonry zone (230 mm thick), with a simplified PCC coping profile. Gate openings are not modeled.</p>
+<p class="note">The mandir is 25 ft (7.62 m) tall at the marked location. Its roof profile follows the 15:43 photos. The footprint remains estimated because the foreground car is closer to the camera. The 15:46 refuge photo informs the estimated Wing A camera position and open slats over the pool. Pergola dimensions are estimates. Both photo-time buttons keep your selected date.</p>
 </main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -184,8 +187,61 @@ function compoundWall(){
 }
 const perimeterWall=compoundWall();
 const pool=fromPlan([[590,624],[756,625],[756,683],[590,680]]);
+function poolPergola(){
+  const left=601,right=754,front=622,back=681;
+  const level=setting("poolLevel"),beamBase=level+2.6,beamTop=beamBase+.12;
+  const board=(x1,y1,x2,y2,base,top)=>({
+    outline:fromPlan([[x1,y1],[x2,y1],[x2,y2],[x1,y2]]),
+    base,top,pergola:true,color:"#e0ddd2"
+  });
+  const rails=[board(left,front,right,front+2,beamBase,beamTop),
+    board(left,back-2,right,back,beamBase,beamTop)];
+  const slats=Array.from({length:24},(_,i)=>{
+    const x=left+2+i*(right-left-4)/23;
+    return board(x-.6,front,x+.6,back,beamBase,beamTop);
+  });
+  const posts=[left+1,right-1].flatMap(x=>[front+1,back-1].map(y=>board(x-.7,y-.7,x+.7,y+.7,level,beamBase)));
+  return [...rails,...slats,...posts];
+}
 const courtOutline=fromPlan([[370,470],[710,480],[786,556],[789,590],[540,589],[535,901],[253,901],[306,772],[341,653]]);
 const openSpace=fromPlan([[541,591],[800,602],[773,824],[749,859],[704,893],[654,914],[534,911]]);
+const mandirHeight=25*.3048;
+const mandirPlanCenter=[546,772];
+function mandirOutline(width,rounded){
+  const [x,y]=mandirPlanCenter,half=width*planScale/2;
+  if(!rounded)return fromPlan([[x-half,y-half],[x+half,y-half],[x+half,y+half],[x-half,y+half]]);
+  const contour=value=>Math.sign(value)*Math.pow(Math.abs(value),.68);
+  return fromPlan(Array.from({length:24},(_,i)=>{
+    const angle=i*2*Math.PI/24;
+    return [x+half*contour(Math.cos(angle)),y+half*contour(Math.sin(angle))];
+  }));
+}
+// Blue-grey plinth and shrine, projecting cornices, rounded gold crown and finial.
+const mandirTiers=[
+  [4.5,0,.34,"#46636e"],
+  [4.2,.34,.68,"#587583"],
+  [3.95,.68,.94,"#3d5964"],
+  [3.75,.94,3.55,"#304954"],
+  [4.15,3.55,3.76,"#b58132"],
+  [4.35,3.76,4.02,"#e1ac43"],
+  [3.95,4.02,4.46,"#d09a37"],
+  [3.63,4.46,4.65,"#ebba55"],
+  [3.3,4.65,5.25,"#c58b30"],
+  [3.48,5.25,5.48,"#efba4d"],
+  [2.43,5.48,5.72,"#c48a31",2.76],
+  [2.76,5.72,6.06,"#cd9138",2.85],
+  [2.85,6.06,6.39,"#d8a048",2.6],
+  [2.6,6.39,6.67,"#e6b35a",2.12],
+  [2.12,6.67,6.87,"#f0c36e",1.46],
+  [1.46,6.87,7.04,"#e2a641",.74],
+  [.74,7.04,7.17,"#dab359",.47],
+  [.24,7.17,7.41,"#665337",.28],
+  [.28,7.41,mandirHeight,"#54472e",.035]
+].map(([width,base,top,color,upperWidth])=>{
+  const rounded=upperWidth!==undefined;
+  return {outline:mandirOutline(width,rounded),
+    topOutline:rounded?mandirOutline(upperWidth,true):null,base,top,color,mandir:true};
+});
 const rampOutline=fromPlan([[356,353],[518,353],[519,418],[417,415],[414,582],[359,584]]);
 function strip(a,b,width){
   const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
@@ -196,7 +252,7 @@ const eastRoad=strip(planPoint([869,24]),planPoint([763,1064]),18);
 const southRoad=strip(planPoint([809,922]),planPoint([-60,898]),18);
 const roads=[{outline:eastRoad,name:"East DP road"},{outline:southRoad,name:"South DP road"}];
 const centerOf=points=>points.reduce(([x,z],[px,pz])=>[x+px/points.length,z+pz/points.length],[0,0]);
-const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Open field",[653,785],"field"],["Pool",[672,648],"poolLevel"]].map(([name,point,level])=>{
+const mapLabels=[["Wing A",[672,309],"north"],["Wing B",[247,407],"west"],["Wing C",[177,804],"wingC"],["Open field",[653,785],"field"],["Pool",[672,648],"poolLevel"],["Mandir · 25 ft",mandirPlanCenter,"mandir"]].map(([name,point,level])=>{
   const [x,z]=planPoint(point);
   return {name,x,z,level};
 });
@@ -593,6 +649,22 @@ function setPlaying(playing){
 }
 byId("play").onclick=()=>setPlaying(timer===null);
 byId("time").oninput=()=>{setPlaying(false);playbackStarted=true;update();};
+byId("mandirPhotoTime").onclick=()=>{
+  setPlaying(false);
+  byId("time").value=15*60+43;
+  playbackStarted=true;
+  update();
+};
+byId("refugePhotoTime").onclick=()=>{
+  setPlaying(false);
+  byId("time").value=15*60+46;
+  playbackStarted=true;
+  if(!byId("camera").disabled){
+    byId("camera").value="refuge";
+    viewer?.camera();
+  }
+  update();
+};
 byId("date").oninput=()=>{setPlaying(false);playbackStarted=false;update(true);};
 byId("presets").onclick=event=>{
   const button=event.target.closest("[data-day]");
@@ -625,6 +697,8 @@ function masses(){
   const podium=setting("podium"), westTop=podium+17*setting("westFloor"), northTop=podium+17*setting("northFloor");
   return [
     ...perimeterWall,
+    ...mandirTiers,
+    ...poolPergola(),
     ...(byId("eastOn").checked?[eastBox()]:[]),
     ...(byId("stpOn").checked?buildStp().parts:[]),
     ...(byId("clubScenario").checked?[{outline:clubhouseOutline,base:0,top:5,color:"#adb2a8",clubhouse:true}]:[]),
@@ -697,6 +771,22 @@ function create3D(T,OrbitControls,canvas,context){
     geometry.rotateX(-Math.PI/2);
     return add(geometry,color,0,base,0);
   }
+  function roundedTier(mass){
+    const {outline,topOutline,base,top,color}=mass,n=outline.length;
+    const positions=[...outline.flatMap(([x,z])=>[x,base,z]),...topOutline.flatMap(([x,z])=>[x,top,z])];
+    const [x,z]=centerOf(outline);
+    positions.push(x,base,z,x,top,z);
+    const indices=[];
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      indices.push(i,n+i,j,j,n+i,n+j,2*n,i,j,2*n+1,n+j,n+i);
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return add(geometry,color);
+  }
   function surface(outline,y,color,holes=[]){
     const geometry=new T.ShapeGeometry(shape(outline,holes));
     geometry.rotateX(-Math.PI/2);
@@ -762,9 +852,19 @@ function create3D(T,OrbitControls,canvas,context){
       label(stpLabel,x,Math.max(...stp.parts.map(part=>part.top))+4,z);
     }
     if(byId("clubScenario").checked)label("Clubhouse",22,7,40);
+    const [mandirX,mandirY]=mandirPlanCenter;
+    const mandirFront=mandirX-3.75*planScale/2;
+    function mandirTrim(halfSpan,base,top,color,depth){
+      const span=halfSpan*planScale;
+      slab(fromPlan([[mandirFront-depth*planScale,mandirY-span],[mandirFront+.03*planScale,mandirY-span],
+        [mandirFront+.03*planScale,mandirY+span],[mandirFront-depth*planScale,mandirY+span]]),base,top,color);
+    }
+    mandirTrim(.89,.69,3.15,"#b98138",.105);
+    mandirTrim(.69,.69,2.98,"#262520",.12);
+    mandirTrim(1.05,3.08,3.29,"#e2ab45",.24);
     for(const m of masses()){
       const water=m.basin?basinWaterOutline(m):null;
-      const mesh=slab(m.outline,m.base,m.top,m.color,water?[water]:[]);
+      const mesh=m.topOutline?roundedTier(m):slab(m.outline,m.base,m.top,m.color,water?[water]:[]);
       if(m.east){
         const [x,z]=centerOf(m.outline);
         label(eastLabel(m),x,m.top+4,z);
@@ -795,7 +895,7 @@ function create3D(T,OrbitControls,canvas,context){
     }
     add(new T.CylinderGeometry(.24,.24,10,12),"#f3a64a",-55,5,46);
     label("10 m pole",-55,11.3,46);
-    const roofLevels={west:podium+17*setting("westFloor"),north:podium+17*setting("northFloor"),wingC:setting("wingC"),field:0,poolLevel:water};
+    const roofLevels={west:podium+17*setting("westFloor"),north:podium+17*setting("northFloor"),wingC:setting("wingC"),field:0,poolLevel:water,mandir:mandirHeight};
     for(const item of mapLabels){
       if(item.level==="wingC"&&!setting(item.level))continue;
       label(item.name,item.x,roofLevels[item.level]+2.2,item.z);
@@ -827,7 +927,7 @@ function create3D(T,OrbitControls,canvas,context){
   }
   function reorient(){
     applySiteRotation();
-    if(["pool","roof"].includes(byId("camera").value))chooseCamera();
+    if(["pool","roof","refuge"].includes(byId("camera").value))chooseCamera();
   }
   function draw(){
     renderer.render(scene,camera);
@@ -863,6 +963,13 @@ function create3D(T,OrbitControls,canvas,context){
       const [targetX,targetZ]=rotatePoint(planPoint([480,650]));
       camera.position.set(x,roof+2.2,z);
       controls.target.set(targetX,roof-1,targetZ);
+    }
+    else if(selected==="refuge"){
+      const [x,z]=rotatePoint(planPoint([650,487]));
+      const [targetX,targetZ]=rotatePoint(planPoint([514,781]));
+      const eye=setting("podium")+5*setting("northFloor")+1.65;
+      camera.position.set(x,eye,z);
+      controls.target.set(targetX,courtyard+1,targetZ);
     }
     else {camera.position.set(94+focusX,east.length||stp?160:110,(east.length||stp?205:120)+focusZ);controls.target.set(focusX,18,focusZ);}
     controls.update();draw();
@@ -944,10 +1051,13 @@ function createFallback(reason){
     if(sun.up>0){
       for(const m of [...sceneMasses.filter(m=>!m.stp&&!m.east),...sceneMasses.filter(m=>m.stp&&!m.east)]){
         const dx=-sun.east*m.top/sun.up,dz=-sun.south*m.top/sun.up;
-        const moved=m.outline.map(([x,z])=>[x+dx,z+dz]);
+        const moved=(m.topOutline??m.outline).map(([x,z])=>[x+dx,z+dz]);
+        const floating=m.mandir||m.pergola;
+        const base=floating?m.outline.map(([x,z])=>[x-sun.east*m.base/sun.up,z-sun.south*m.base/sun.up]):m.outline;
         const shade=m.stp?"#637c91":"#879381";
+        if(floating)poly(base,shade);
         poly(moved,shade);
-        m.outline.forEach((p,i)=>{const j=(i+1)%m.outline.length;poly([p,m.outline[j],moved[j],moved[i]],shade);});
+        base.forEach((p,i)=>{const j=(i+1)%base.length;poly([p,base[j],moved[j],moved[i]],shade);});
       }
     }
     if(east&&east.top>0&&sun.up>0){
@@ -971,7 +1081,8 @@ function createFallback(reason){
       ctx.setLineDash([3,1.7]);ctx.lineWidth=1.1;ctx.strokeStyle=eastShadowColor;ctx.stroke();ctx.setLineDash([]);
     }
     for(const m of sceneMasses){
-      if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse?m.color:m.wing?"#285648":"#9ba7a0");
+      if(!m.east)poly(m.outline,m.stp||m.compound||m.clubhouse||m.mandir||m.pergola?m.color:m.wing?"#285648":"#9ba7a0");
+      if(m.topOutline)poly(m.topOutline,m.color);
       if(m.basin)poly(basinWaterOutline(m),basinWaterColor);
     }
     if(east){
