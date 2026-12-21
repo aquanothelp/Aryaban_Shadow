@@ -18,10 +18,18 @@ button[aria-pressed=true]{background:#205d4c;color:white}button{cursor:pointer}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:#435c51}
 #viewport{position:relative;height:clamp(290px,53svh,590px);background:#dcebe6;border-radius:14px;overflow:hidden}
 #viewport canvas{display:block;width:100%;height:100%;touch-action:none}
-#zoomTools{position:absolute;right:8px;bottom:8px;z-index:2;display:flex;gap:4px;align-items:center}
-#zoomTools button{background:#fafffa;min-width:44px}
-#zoomTools output{background:#17392f;color:white;border-radius:7px;padding:6px 8px;font-size:13px;min-width:46px;text-align:center}
-#zoomTools button:disabled{opacity:.55}
+#viewport{--control-size:44px}
+.view-bar{position:absolute;left:8px;right:8px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:4px;pointer-events:none}
+.view-bar-top{top:8px}.view-bar-bottom{bottom:8px;flex-wrap:wrap}
+.view-group{display:flex;align-items:center;gap:4px}
+.view-button,#dragAction{height:var(--control-size);padding:0;border:1px solid #b4c9bf;border-radius:8px;background:#fafffa;color:#17392f;pointer-events:auto}
+.view-button{display:grid;place-items:center;width:var(--control-size);flex:none;font-size:12px;font-weight:650}
+.view-button:disabled{opacity:.55;cursor:default}
+.view-button:focus-visible,#dragAction:focus-visible{outline:2px solid #17392f;outline-offset:2px}
+.view-button svg{display:block;width:22px;height:22px}
+#zoomTools{margin-left:auto}
+.view-readout{display:grid;align-content:center;height:var(--control-size);padding:0 7px;border-radius:8px;background:#17392ff2;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+#zoomReadout{min-width:46px;text-align:center;font-size:12px}
 #amenitiesView{margin-bottom:8px}
 #viewerShell .fullscreen-only{display:none}
 #viewerShell[data-expanded="true"]{
@@ -43,23 +51,20 @@ body.viewer-expanded{overflow:hidden}
 .settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .settings-grid label{font-size:13px;font-weight:600}
 .settings-grid select{width:100%;margin-bottom:4px}
-#roofSun{position:absolute;left:8px;top:65px;z-index:1;pointer-events:none;background:#17392f;color:#fff;padding:4px 7px;border-radius:6px;font-size:12px}
+#roofSun{position:absolute;left:8px;top:56px;z-index:1;pointer-events:none;background:#17392f;color:#fff;padding:4px 7px;border-radius:6px;font-size:12px}
 #viewOptions summary{min-height:44px;line-height:42px;font-size:14px}
 #viewOptions .viewer-tools{justify-content:flex-start;margin:0}
 #viewOptions .check{margin-right:10px}
 .viewer-tools{flex-wrap:wrap}
-#compass{position:absolute;top:8px;right:8px;width:56px;height:56px;padding:0;border:1px solid #9bb9ac;border-radius:50%;background:#fafffaf5;z-index:2}
-#northNeedle{display:block;width:100%;height:100%;transform-origin:center}
-#mode{position:absolute;bottom:31px;left:8px;z-index:2;border-radius:7px;padding:4px 8px;min-width:44px;min-height:44px;background:#17392ff2;color:white;font-size:13px}
-#mode:disabled{opacity:.66;cursor:default}
-#fullscreenToggle{position:absolute;top:70px;right:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#fafffa;color:#17392f}
+#northNeedle{width:34px;height:34px;transform-origin:center}
 #fullscreenToggle .exit-icon,#viewerShell[data-expanded="true"] #fullscreenToggle .enter-icon{display:none}
 #viewerShell[data-expanded="true"] #fullscreenToggle .exit-icon{display:inline}
-#dragAction{position:absolute;top:118px;right:8px;z-index:2;padding:5px 8px;font-size:13px;background:#fafffa}
-#viewPlayback{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:8px;align-items:center;max-width:calc(100% - 78px);padding:4px 5px 4px 9px;border-radius:10px;background:#17392ff2;color:white}
+#dragAction{padding:0 4px;font-size:12px;font-weight:650}
 #viewPlayback strong,#viewPlayback small{display:block;white-space:nowrap;line-height:1.2}
-#viewPlayback small{font-size:11px;color:#d8ece3}
-#viewPlayback button{padding:5px 8px;white-space:nowrap;font-size:13px;min-height:44px}
+#viewPlayback strong{font-size:13px}
+#viewPlayback small{font-size:10px;color:#d8ece3}
+#viewPlay .pause-icon,#viewPlay[aria-pressed="true"] .play-icon{display:none}
+#viewPlay[aria-pressed="true"] .pause-icon{display:inline}
 summary{cursor:pointer;font-weight:650;min-height:28px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-top:9px}
 .fields label{font-size:14px}.fields input{display:block;width:100%;min-width:0}.check{display:inline-flex;align-items:center;min-height:44px;gap:5px}
@@ -104,10 +109,29 @@ summary{cursor:pointer;font-weight:650;min-height:28px}
 <body><main>
 <header><h1>Aryaban 3D shadow study</h1><p class="note">Kiwale, Pune · estimated site geometry · all times IST</p></header>
 <section id="viewerShell" aria-label="Shadow simulation viewer">
-<div id="viewport" aria-label="Interactive shadow scene"><div id="viewPlayback" role="group" aria-label="Simulation time and playback"><div><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div><button id="viewPlay" type="button" aria-pressed="false">▶ Play day</button></div><output id="roofSun" hidden></output><button id="mode" type="button" disabled>Loading…</button><button id="compass" type="button" aria-label="Align true north up" disabled><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#a32327" font-size="13" font-weight="750">N</text><path d="M28 18 L35 32 L28 30 L21 32 Z" fill="#c83236"/><path d="M28 44 L21 32 L28 30 L35 32 Z" fill="#8c9993"/></svg></button>
-<button id="fullscreenToggle" type="button" aria-label="Enter full screen" title="Enter full screen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enter-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="exit-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></svg></button>
-<select id="dragAction" aria-label="Drag action" hidden><option value="move">Move view</option><option value="rotate">Rotate view</option></select>
-<div id="zoomTools" role="group" aria-label="Simulation zoom"><button id="zoomOut" type="button" aria-label="Zoom out" disabled>−</button><output id="zoomReadout" aria-label="Zoom level">1.0×</output><button id="zoomIn" type="button" aria-label="Zoom in" disabled>+</button><button id="zoomReset" type="button" aria-label="Reset view" disabled>Reset</button></div></div>
+<div id="viewport" aria-label="Interactive shadow scene">
+<div class="view-bar view-bar-top">
+  <div id="viewPlayback" class="view-group" role="group" aria-label="Simulation time and playback">
+    <div class="view-readout"><strong id="viewTime">12:30 IST</strong><small id="viewDate">21 December</small></div>
+    <button id="viewPlay" class="view-button" type="button" aria-label="Play day" title="Play day" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M7 4.5v15L19 12Z"/><path class="pause-icon" d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg></button>
+  </div>
+  <div id="viewOrientation" class="view-group" role="group" aria-label="View and orientation">
+    <button id="mode" class="view-button" type="button" aria-label="Loading view" disabled>…</button>
+    <button id="compass" class="view-button" type="button" aria-label="Align true north up" disabled><svg id="northNeedle" viewBox="0 0 56 56" aria-hidden="true"><text x="28" y="15" text-anchor="middle" fill="#a32327" font-size="15" font-weight="750">N</text><path d="M28 18 L37 32 L28 30 L19 32 Z" fill="#c83236"/><path d="M28 46 L19 32 L28 30 L37 32 Z" fill="#8c9993"/></svg></button>
+    <button id="fullscreenToggle" class="view-button" type="button" aria-label="Enter full screen" title="Enter full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enter-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="exit-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></svg></button>
+  </div>
+</div>
+<output id="roofSun" hidden></output>
+<div class="view-bar view-bar-bottom">
+  <select id="dragAction" aria-label="Drag action" hidden><option value="move">Move</option><option value="rotate">Rotate</option></select>
+  <div id="zoomTools" class="view-group" role="group" aria-label="Simulation zoom">
+    <button id="zoomOut" class="view-button" type="button" aria-label="Zoom out" title="Zoom out" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <output id="zoomReadout" class="view-readout" aria-label="Zoom level">1.0×</output>
+    <button id="zoomIn" class="view-button" type="button" aria-label="Zoom in" title="Zoom in" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg></button>
+    <button id="zoomReset" class="view-button" type="button" aria-label="Reset view" title="Reset view" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5m-4.2-1a7.5 7.5 0 1 1-.2 5"/></svg></button>
+  </div>
+</div>
+</div>
 <div class="viewerTimelines">
 <div class="timeline">
 <label for="time">Time of day · <output id="timelineTime">12:30 IST</output></label>
@@ -902,7 +926,7 @@ function update(dateChanged=false){
 function setPlaying(playing){
   clearInterval(timer);
   timer=null;
-  byId("viewPlay").textContent=playing?"Ⅱ Pause":"▶ Play day";
+  byId("viewPlay").title=playing?"Pause day":"Play day";
   byId("viewPlay").setAttribute("aria-pressed",String(playing));
   if(!playing)return;
   if(!playbackStarted || minutes()===1140)byId("time").value=360;
@@ -1719,10 +1743,16 @@ function createFallback(reason){
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.font="600 11px system-ui";
     ctx.textBaseline="middle";
-    const badgeWidth=Math.min(w,byId("mode").offsetWidth+18);
-    const playbackWidth=Math.min(w,byId("viewPlayback").offsetWidth+15);
-    const fullWidth=byId("fullscreenToggle").offsetWidth+14;
-    const placed=[[0,0,playbackWidth,67],[w-69,0,w,65],[w-fullWidth,65,w,120],[0,h-81,badgeWidth,h],[0,h-26,w,h],[Math.max(0,w-220),h-60,w,h]];
+    const viewportRect=host.getBoundingClientRect();
+    const controlsBounds=id=>{
+      const {left,top,right,bottom}=byId(id).getBoundingClientRect();
+      return [left-viewportRect.left,top-viewportRect.top,right-viewportRect.left,bottom-viewportRect.top];
+    };
+    const zoomBounds=controlsBounds("zoomTools");
+    const scaleSpace=Math.max(0,Math.min(130,zoomBounds[0]-26));
+    const scaleLength=[20,10,5,2,1].find(length=>k*length<=scaleSpace);
+    const placed=showLabels?[controlsBounds("viewPlayback"),controlsBounds("viewOrientation"),zoomBounds]:[];
+    if(scaleLength)placed.push([8,h-26,24+k*scaleLength,h]);
     const projectedPoint=p=>{const [x,z]=project(p);return [ox+x*k,oz+z*k];};
     const stpEdges=stp?stp.parcel.map((p,i)=>[projectedPoint(p),projectedPoint(stp.parcel[(i+1)%stp.parcel.length])]):[];
     function overlaps(a,b){return a[0]<b[2]+3&&a[2]+3>b[0]&&a[1]<b[3]+3&&a[3]+3>b[1];}
@@ -1760,11 +1790,12 @@ function createFallback(reason){
     tag(burialGroundLabel,...centerOf(burialGround.structure.outline),burialGroundEdge);
     for(const road of displayRoads){const [x,z]=road.labelAt;tag(road.name+" · 18 m",x,z);}
     ctx.strokeStyle="#17392f";ctx.lineWidth=1.3;ctx.beginPath();
-    const length=k*20>Math.min(130,w*.36)?5:20;
-    const x1=14,x2=x1+k*length,y=h-17;
-    ctx.moveTo(x1,y);ctx.lineTo(x2,y);
-    for(const x of [x1,x2]){ctx.moveTo(x,y-3);ctx.lineTo(x,y+3);}
-    ctx.stroke();ctx.fillStyle="#17392f";ctx.fillText(length+" m",x2+6,y);
+    if(scaleLength){
+      const x1=14,x2=x1+k*scaleLength,y=h-17;
+      ctx.moveTo(x1,y);ctx.lineTo(x2,y);
+      for(const x of [x1,x2]){ctx.moveTo(x,y-3);ctx.lineTo(x,y+3);}
+      ctx.stroke();ctx.fillStyle="#17392f";ctx.fillText(scaleLength+" m",x2+6,y);
+    }
   }
   new ResizeObserver(draw).observe(host);
   function reset(){planarZoom=1;panX=0;panY=0;draw();}
